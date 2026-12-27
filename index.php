@@ -72,6 +72,9 @@ $allTemplates = array_values(getCertificateTemplates());
         .btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
 
         .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        .split-editor { display: grid; grid-template-columns: 1fr 1.15fr; gap: 22px; align-items: start; border-top: 2px solid #dbeafe; padding-top: 18px; }
+        .sticky-preview { position: sticky; top: 84px; }
+        @media (max-width: 1080px) { .split-editor { grid-template-columns: 1fr; } .sticky-preview { position: static; } }
         @media (max-width: 768px) { .form-grid { grid-template-columns: 1fr; } }
         .form-group { display: flex; flex-direction: column; gap: 6px; }
         .form-group.full { grid-column: 1 / -1; }
@@ -215,49 +218,51 @@ $allTemplates = array_values(getCertificateTemplates());
                     </table>
                 </div>
 
-                <form id="catForm" onsubmit="saveCategory(event)" class="form-grid" style="border-top:2px solid #dbeafe;padding-top:18px;">
-                    <input type="hidden" id="cId" value="">
-                    <div class="form-group"><label>Nama Kategori *</label><input id="cName" class="input" required placeholder="Contoh: Futsal Putri"></div>
-                    <div class="form-group"><label>STT Induk</label><select id="cOrg" class="select"></select></div>
-                    <div class="form-group full">
-                        <label>Pilih Desain &amp; Warna Border Piagam (20 Template Tersedia) *</label>
-                        <select id="cTpl" class="select" onchange="renderCatPreview()"></select>
-                        <div id="tplSwatches" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;"></div>
-                    </div>
-                    <div class="form-group"><label>Judul Piagam *</label><input id="cTitle" class="input" value="PIAGAM PENGHARGAAN" required></div>
-                    <div class="form-group"><label>Kata Pembuka</label><input id="cIntro" class="input" value="Diberikan Kepada :"></div>
-                    <div class="form-group"><label>Label Sebelum Nama (GRUP : / TIM : / STT :)</label><input id="cLabel" class="input" value="GRUP :"></div>
-                    <div class="form-group"><label>Kata Penghubung Kegiatan</label><input id="cActLabel" class="input" value="Atas partisipasinya dalam :"></div>
-                    <div class="form-group"><label>Tempat Terbit</label><input id="cPlace" class="input" value="Mangguh"></div>
-                    <div class="form-group"><label>Tanggal Terbit *</label><input type="date" id="cDate" class="input" required></div>
-                    <div class="form-group full"><label>Nama Kegiatan / Acara *</label><textarea id="cEvent" class="textarea" rows="2" required></textarea></div>
-                    <div class="form-group full"><label>Ucapan / Redaksi Isi Piagam *</label><textarea id="cDesc" class="textarea" rows="3" required></textarea></div>
+                <div class="split-editor">
+                    <form id="catForm" onsubmit="saveCategory(event)" class="form-grid">
+                        <input type="hidden" id="cId" value="">
+                        <div class="form-group"><label>Nama Kategori *</label><input id="cName" class="input" required placeholder="Contoh: Futsal Putri"></div>
+                        <div class="form-group"><label>STT Induk</label><select id="cOrg" class="select"></select></div>
+                        <div class="form-group full">
+                            <label>Pilih Desain &amp; Warna Border Piagam (20 Template Tersedia) *</label>
+                            <select id="cTpl" class="select" onchange="renderCatPreview()"></select>
+                            <div id="tplSwatches" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;"></div>
+                        </div>
+                        <div class="form-group"><label>Judul Piagam *</label><input id="cTitle" class="input" value="PIAGAM PENGHARGAAN" required></div>
+                        <div class="form-group"><label>Kata Pembuka</label><input id="cIntro" class="input" value="Diberikan Kepada :"></div>
+                        <div class="form-group"><label>Label Sebelum Nama (GRUP : / TIM : / STT :)</label><input id="cLabel" class="input" value="GRUP :"></div>
+                        <div class="form-group"><label>Kata Penghubung Kegiatan</label><input id="cActLabel" class="input" value="Atas partisipasinya dalam :"></div>
+                        <div class="form-group"><label>Tempat Terbit</label><input id="cPlace" class="input" value="Mangguh"></div>
+                        <div class="form-group"><label>Tanggal Terbit *</label><input type="date" id="cDate" class="input" required></div>
+                        <div class="form-group full"><label>Nama Kegiatan / Acara *</label><textarea id="cEvent" class="textarea" rows="2" required></textarea></div>
+                        <div class="form-group full"><label>Ucapan / Redaksi Isi Piagam *</label><textarea id="cDesc" class="textarea" rows="3" required></textarea></div>
 
-                    <div class="form-group"><label>TTD 1 (Mekel - Nama)</label><input id="cS1N" class="input" value="Perbekel Desa Mangguh"></div>
-                    <div class="form-group"><label>TTD 1 (Jabatan)</label><input id="cS1T" class="input" value="Mekel"></div>
-                    <div class="form-group full"><div class="sig-box"><canvas id="sig1" class="sig-canvas" width="800" height="220"></canvas><div class="sig-tools"><button type="button" class="btn btn-ghost" onclick="pads[1].clear()">Hapus TTD 1</button><label class="btn btn-ghost" style="cursor:pointer;">Upload TTD 1<input type="file" accept="image/*" style="display:none;" onchange="upSig(event,1)"></label></div></div></div>
+                        <div class="form-group"><label>TTD 1 (Mekel - Nama)</label><input id="cS1N" class="input" value="Perbekel Desa Mangguh"></div>
+                        <div class="form-group"><label>TTD 1 (Jabatan)</label><input id="cS1T" class="input" value="Mekel"></div>
+                        <div class="form-group full"><div class="sig-box"><canvas id="sig1" class="sig-canvas" width="800" height="220"></canvas><div class="sig-tools"><button type="button" class="btn btn-ghost" onclick="pads[1].clear()">Hapus TTD 1</button><label class="btn btn-ghost" style="cursor:pointer;">Upload TTD 1<input type="file" accept="image/*" style="display:none;" onchange="upSig(event,1)"></label></div></div></div>
 
-                    <div class="form-group"><label>TTD 2 (STT - Nama)</label><input id="cS2N" class="input" value="Ketua ST. Satya Dharma Giri"></div>
-                    <div class="form-group"><label>TTD 2 (Jabatan)</label><input id="cS2T" class="input" value="STT"></div>
-                    <div class="form-group full"><div class="sig-box"><canvas id="sig2" class="sig-canvas" width="800" height="220"></canvas><div class="sig-tools"><button type="button" class="btn btn-ghost" onclick="pads[2].clear()">Hapus TTD 2</button><label class="btn btn-ghost" style="cursor:pointer;">Upload TTD 2<input type="file" accept="image/*" style="display:none;" onchange="upSig(event,2)"></label></div></div></div>
+                        <div class="form-group"><label>TTD 2 (STT - Nama)</label><input id="cS2N" class="input" value="Ketua ST. Satya Dharma Giri"></div>
+                        <div class="form-group"><label>TTD 2 (Jabatan)</label><input id="cS2T" class="input" value="STT"></div>
+                        <div class="form-group full"><div class="sig-box"><canvas id="sig2" class="sig-canvas" width="800" height="220"></canvas><div class="sig-tools"><button type="button" class="btn btn-ghost" onclick="pads[2].clear()">Hapus TTD 2</button><label class="btn btn-ghost" style="cursor:pointer;">Upload TTD 2<input type="file" accept="image/*" style="display:none;" onchange="upSig(event,2)"></label></div></div></div>
 
-                    <div class="form-group"><label>TTD 3 (Panitia - Nama)</label><input id="cS3N" class="input" value="Ketua Panitia Pelaksana"></div>
-                    <div class="form-group"><label>TTD 3 (Jabatan)</label><input id="cS3T" class="input" value="Panitia"></div>
-                    <div class="form-group full"><div class="sig-box"><canvas id="sig3" class="sig-canvas" width="800" height="220"></canvas><div class="sig-tools"><button type="button" class="btn btn-ghost" onclick="pads[3].clear()">Hapus TTD 3</button><label class="btn btn-ghost" style="cursor:pointer;">Upload TTD 3<input type="file" accept="image/*" style="display:none;" onchange="upSig(event,3)"></label></div></div></div>
+                        <div class="form-group"><label>TTD 3 (Panitia - Nama)</label><input id="cS3N" class="input" value="Ketua Panitia Pelaksana"></div>
+                        <div class="form-group"><label>TTD 3 (Jabatan)</label><input id="cS3T" class="input" value="Panitia"></div>
+                        <div class="form-group full"><div class="sig-box"><canvas id="sig3" class="sig-canvas" width="800" height="220"></canvas><div class="sig-tools"><button type="button" class="btn btn-ghost" onclick="pads[3].clear()">Hapus TTD 3</button><label class="btn btn-ghost" style="cursor:pointer;">Upload TTD 3<input type="file" accept="image/*" style="display:none;" onchange="upSig(event,3)"></label></div></div></div>
 
-                    <div class="form-group full">
-                        <label>Live Preview Piagam (Tampilan Asli A4 — Otomatis Update Saat Mengedit)</label>
-                        <div class="live-preview-wrap">
+                        <div class="form-group full" style="align-items:flex-end;">
+                            <button type="submit" class="btn btn-primary" style="padding:12px 24px;">💾 Simpan Master Kategori &amp; Sinkronkan</button>
+                        </div>
+                    </form>
+
+                    <div class="sticky-preview">
+                        <label style="font-size:0.84rem;font-weight:800;color:#1e3a8a;display:block;margin-bottom:6px;">👁️ Live Preview Piagam (Otomatis Update)</label>
+                        <div class="live-preview-wrap" style="margin-top:0;">
                             <div class="preview-stage" id="catStage">
                                 <div id="catLivePreview" class="live-preview-sheet"></div>
                             </div>
                         </div>
                     </div>
-
-                    <div class="form-group full" style="align-items:flex-end;">
-                        <button type="submit" class="btn btn-primary" style="padding:12px 24px;">💾 Simpan Master Kategori &amp; Sinkronkan</button>
-                    </div>
-                </form>
+                </div>
             </div>
         </section>
 
@@ -268,28 +273,30 @@ $allTemplates = array_values(getCertificateTemplates());
                     <div class="card-title" id="editCertTitle">Edit Data Khusus Penerima / Grup</div>
                     <button class="btn btn-ghost" onclick="switchTab('list')">← Kembali</button>
                 </div>
-                <form onsubmit="saveSingleRecipient(event)" class="form-grid">
-                    <input type="hidden" id="eId">
-                    <div class="form-group"><label>Nomor Piagam *</label><input id="eNum" class="input mono" required></div>
-                    <div class="form-group"><label>Kode Unik Keamanan *</label><input id="eCode" class="input mono" readonly></div>
-                    <div class="form-group"><label>Nama Grup / STT Penerima *</label><input id="eName" class="input" required></div>
-                    <div class="form-group"><label>Juara / Predikat Khusus</label><input id="eRole" class="input" placeholder="Kosongkan atau isi JUARA I / dll"></div>
-                    <div class="form-group full"><label>Data Khusus / Catatan (Verifikasi QR)</label><textarea id="eImp" class="textarea" rows="2"></textarea></div>
-                    <div class="form-group full">
-                        <div style="display:flex;justify-content:space-between;align-items:center;">
-                            <label>Live Preview Piagam</label>
+                <div class="split-editor">
+                    <form onsubmit="saveSingleRecipient(event)" class="form-grid">
+                        <input type="hidden" id="eId">
+                        <div class="form-group"><label>Nomor Piagam *</label><input id="eNum" class="input mono" required></div>
+                        <div class="form-group"><label>Kode Unik Keamanan *</label><input id="eCode" class="input mono" readonly></div>
+                        <div class="form-group"><label>Nama Grup / STT Penerima *</label><input id="eName" class="input" required></div>
+                        <div class="form-group"><label>Juara / Predikat Khusus</label><input id="eRole" class="input" placeholder="Kosongkan atau isi JUARA I / dll"></div>
+                        <div class="form-group full"><label>Data Khusus / Catatan (Verifikasi QR)</label><textarea id="eImp" class="textarea" rows="2"></textarea></div>
+                        <div class="form-group full" style="align-items:flex-end;">
+                            <button type="submit" class="btn btn-primary">💾 Simpan Perubahan Penerima</button>
+                        </div>
+                    </form>
+                    <div class="sticky-preview">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                            <label style="font-size:0.84rem;font-weight:800;color:#1e3a8a;">👁️ Live Preview Piagam</label>
                             <a id="eFullPreviewBtn" href="#" target="_blank" class="btn btn-emerald" style="padding:5px 12px;font-size:0.78rem;">🖨️ Buka Preview A4 Penuh</a>
                         </div>
-                        <div class="live-preview-wrap">
+                        <div class="live-preview-wrap" style="margin-top:0;">
                             <div class="preview-stage" id="editStage">
                                 <div id="editLivePreview" class="live-preview-sheet"></div>
                             </div>
                         </div>
                     </div>
-                    <div class="form-group full" style="align-items:flex-end;">
-                        <button type="submit" class="btn btn-primary">💾 Simpan Perubahan Penerima</button>
-                    </div>
-                </form>
+                </div>
             </div>
         </section>
     </main>
