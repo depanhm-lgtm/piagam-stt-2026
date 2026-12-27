@@ -75,7 +75,7 @@ $admin = currentAdmin();
         .form-group.full { grid-column: 1 / -1; }
         .form-group label { font-size: 0.82rem; font-weight: 700; color: #1e293b; }
         .sig-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px; }
-        .sig-canvas { background: #fff; border: 1px dashed #94a3b8; border-radius: 8px; width: 100%; height: 120px; cursor: crosshair; touch-action: none; display: block; }
+        .sig-canvas { background: #fff; border: 1.5px dashed #94a3b8; border-radius: 10px; width: 100%; height: 220px; cursor: crosshair; touch-action: none; display: block; }
         .sig-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
         .toast { position: fixed; bottom: 24px; right: 24px; background: #fff; border: 2px solid #2563eb; color: #0f172a; padding: 14px 18px; border-radius: 12px; box-shadow: 0 15px 40px rgba(15,23,42,0.18); z-index: 100; display: none; font-size: 0.9rem; font-weight: 600; }
     </style>
@@ -185,15 +185,15 @@ $admin = currentAdmin();
 
                     <div class="form-group"><label>TTD 1 (Mekel - Nama)</label><input id="cS1N" class="input" value="Perbekel Desa Mangguh"></div>
                     <div class="form-group"><label>TTD 1 (Jabatan)</label><input id="cS1T" class="input" value="Mekel"></div>
-                    <div class="form-group full"><div class="sig-box"><canvas id="sig1" class="sig-canvas" width="600" height="120"></canvas><div class="sig-tools"><button type="button" class="btn btn-ghost" onclick="pads[1].clear()">Hapus TTD 1</button><label class="btn btn-ghost" style="cursor:pointer;">Upload TTD 1<input type="file" accept="image/*" style="display:none;" onchange="upSig(event,1)"></label></div></div></div>
+                    <div class="form-group full"><div class="sig-box"><canvas id="sig1" class="sig-canvas" width="800" height="220"></canvas><div class="sig-tools"><button type="button" class="btn btn-ghost" onclick="pads[1].clear()">Hapus TTD 1</button><label class="btn btn-ghost" style="cursor:pointer;">Upload TTD 1<input type="file" accept="image/*" style="display:none;" onchange="upSig(event,1)"></label></div></div></div>
 
                     <div class="form-group"><label>TTD 2 (STT - Nama)</label><input id="cS2N" class="input" value="Ketua ST. Satya Dharma Giri"></div>
                     <div class="form-group"><label>TTD 2 (Jabatan)</label><input id="cS2T" class="input" value="STT"></div>
-                    <div class="form-group full"><div class="sig-box"><canvas id="sig2" class="sig-canvas" width="600" height="120"></canvas><div class="sig-tools"><button type="button" class="btn btn-ghost" onclick="pads[2].clear()">Hapus TTD 2</button><label class="btn btn-ghost" style="cursor:pointer;">Upload TTD 2<input type="file" accept="image/*" style="display:none;" onchange="upSig(event,2)"></label></div></div></div>
+                    <div class="form-group full"><div class="sig-box"><canvas id="sig2" class="sig-canvas" width="800" height="220"></canvas><div class="sig-tools"><button type="button" class="btn btn-ghost" onclick="pads[2].clear()">Hapus TTD 2</button><label class="btn btn-ghost" style="cursor:pointer;">Upload TTD 2<input type="file" accept="image/*" style="display:none;" onchange="upSig(event,2)"></label></div></div></div>
 
                     <div class="form-group"><label>TTD 3 (Panitia - Nama)</label><input id="cS3N" class="input" value="Ketua Panitia Pelaksana"></div>
                     <div class="form-group"><label>TTD 3 (Jabatan)</label><input id="cS3T" class="input" value="Panitia"></div>
-                    <div class="form-group full"><div class="sig-box"><canvas id="sig3" class="sig-canvas" width="600" height="120"></canvas><div class="sig-tools"><button type="button" class="btn btn-ghost" onclick="pads[3].clear()">Hapus TTD 3</button><label class="btn btn-ghost" style="cursor:pointer;">Upload TTD 3<input type="file" accept="image/*" style="display:none;" onchange="upSig(event,3)"></label></div></div></div>
+                    <div class="form-group full"><div class="sig-box"><canvas id="sig3" class="sig-canvas" width="800" height="220"></canvas><div class="sig-tools"><button type="button" class="btn btn-ghost" onclick="pads[3].clear()">Hapus TTD 3</button><label class="btn btn-ghost" style="cursor:pointer;">Upload TTD 3<input type="file" accept="image/*" style="display:none;" onchange="upSig(event,3)"></label></div></div></div>
 
                     <div class="form-group full" style="align-items:flex-end;">
                         <button type="submit" class="btn btn-primary" style="padding:12px 24px;">💾 Simpan Master Kategori &amp; Sinkronkan</button>
@@ -259,6 +259,9 @@ $admin = currentAdmin();
             c.addEventListener('mousedown', e => { draw=true; ctx.beginPath(); const p=pos(e); ctx.moveTo(p.x,p.y); });
             c.addEventListener('mousemove', e => { if(!draw)return; const p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); ink=true; });
             window.addEventListener('mouseup', () => draw=false);
+            c.addEventListener('touchstart', e => { e.preventDefault(); draw=true; ctx.beginPath(); const p=pos(e); ctx.moveTo(p.x,p.y); }, { passive: false });
+            c.addEventListener('touchmove', e => { if(!draw)return; e.preventDefault(); const p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); ink=true; }, { passive: false });
+            window.addEventListener('touchend', () => draw=false);
             return {
                 clear: () => { ctx.clearRect(0,0,c.width,c.height); ink=false; },
                 load: url => { ctx.clearRect(0,0,c.width,c.height); if(!url){ink=false;return;} const i=new Image(); i.onload=()=>{ const s=Math.min(c.width/i.width,c.height/i.height); ctx.drawImage(i,(c.width-i.width*s)/2,(c.height-i.height*s)/2,i.width*s,i.height*s); ink=true; }; i.src=url; },
