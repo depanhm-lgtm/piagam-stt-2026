@@ -78,22 +78,135 @@ try {
             ]);
         }
 
+        case 'categories': {
+            $rows = $pdo->query("
+                SELECT cat.*, o.name AS organization_name, COUNT(c.id) AS total_certs
+                FROM certificate_categories cat
+                LEFT JOIN organizations o ON o.id = cat.organization_id
+                LEFT JOIN certificates c ON c.category_id = cat.id
+                GROUP BY cat.id
+                ORDER BY cat.id ASC
+            ")->fetchAll();
+            jsonResponse(['success' => true, 'data' => $rows]);
+        }
+
+        case 'category': {
+            $id = (int)($_GET['id'] ?? 0);
+            $stmt = $pdo->prepare("SELECT * FROM certificate_categories WHERE id = ?");
+            $stmt->execute([$id]);
+            $cat = $stmt->fetch();
+            if (!$cat) jsonResponse(['success' => false, 'message' => 'Kategori tidak ditemukan'], 404);
+            jsonResponse(['success' => true, 'data' => $cat]);
+        }
+
+        case 'save_category': {
+            $b = getJsonBody();
+            $id = (int)($b['id'] ?? 0);
+            $name = trim($b['name'] ?? '');
+            $eventName = trim($b['event_name'] ?? '');
+            $description = trim($b['description'] ?? '');
+            if ($name === '' || $eventName === '' || $description === '') {
+                jsonResponse(['success' => false, 'message' => 'Nama kategori, acara, dan ucapan piagam wajib diisi.'], 400);
+            }
+            $params = [
+                $name,
+                (int)($b['organization_id'] ?? 4),
+                trim($b['title'] ?? 'PIAGAM PENGHARGAAN'),
+                trim($b['intro_text'] ?? 'Diberikan Kepada :'),
+                trim($b['recipient_label'] ?? ''),
+                trim($b['activity_label'] ?? 'Atas partisipasinya dalam :'),
+                $eventName,
+                $description,
+                trim($b['issue_place'] ?? 'Mangguh'),
+                trim($b['issue_date'] ?? date('Y-m-d')),
+                trim($b['signer1_name'] ?? 'Perbekel Desa Mangguh'),
+                trim($b['signer1_title'] ?? 'Mekel'),
+                $b['signer1_signature'] ?? null,
+                trim($b['signer2_name'] ?? 'Ketua ST. Satya Dharma Giri'),
+                trim($b['signer2_title'] ?? 'STT'),
+                $b['signer2_signature'] ?? null,
+                trim($b['signer3_name'] ?? 'Ketua Panitia Pelaksana'),
+                trim($b['signer3_title'] ?? 'Panitia'),
+                $b['signer3_signature'] ?? null,
+            ];
+
+            if ($id > 0) {
+                $sql = "UPDATE certificate_categories SET name=?, organization_id=?, title=?, intro_text=?, recipient_label=?, activity_label=?, event_name=?, description=?, issue_place=?, issue_date=?, signer1_name=?, signer1_title=?, signer1_signature=?, signer2_name=?, signer2_title=?, signer2_signature=?, signer3_name=?, signer3_title=?, signer3_signature=? WHERE id=?";
+                $params[] = $id;
+                $pdo->prepare($sql)->execute($params);
+
+                // Sync template changes to all certificates in this category
+                $syncSql = "UPDATE certificates SET cert_type=?, organization_id=?, title=?, intro_text=?, recipient_label=?, activity_label=?, event_name=?, description=?, issue_place=?, issue_date=?, signer1_name=?, signer1_title=?, signer1_signature=?, signer2_name=?, signer2_title=?, signer2_signature=?, signer3_name=?, signer3_title=?, signer3_signature=? WHERE category_id=?";
+                $pdo->prepare($syncSql)->execute($params);
+                jsonResponse(['success' => true, 'message' => 'Master kategori diperbarui & seluruh piagam dalam kategori ini ikut tersinkron!']);
+            } else {
+                $sql = "INSERT INTO certificate_categories (name, organization_id, title, intro_text, recipient_label, activity_label, event_name, description, issue_place, issue_date, signer1_name, signer1_title, signer1_signature, signer2_name, signer2_title, signer2_signature, signer3_name, signer3_title, signer3_signature) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                $pdo->prepare($sql)->execute($params);
+                jsonResponse(['success' => true, 'message' => 'Kategori baru berhasil dibuat!', 'id' => (int)$pdo->lastInsertId()]);
+            }
+        }
+
+        case 'delete_category': {
+            $b = getJsonBody();
+            $id = (int)($b['id'] ?? 0);
+            $pdo->prepare("UPDATE certificates SET category_id = NULL WHERE category_id = ?")->execute([$id]);
+            $pdo->prepare("DELETE FROM certificate_categories WHERE id = ?")->execute([$id]);
+            jsonResponse(['success' => true, 'message' => 'Kategori dihapus.']);
+        }
+
+        case 'quick_add_recipients': {
+            $b = getJsonBody();
+            $catId = (int)($b['category_id'] ?? 0);
+            $items = $b['items'] ?? [];
+            if ($catId <= 0 || !is_array($items) || count($items) === 0) {
+                jsonResponse(['success' => false, 'message' => 'Pilih kategori dan masukkan minimal 1 nama penerima/grup.'], 400);
+            }
+            $catStmt = $pdo->prepare("SELECT cat.*, o.code AS org_code FROM certificate_categories cat JOIN organizations o ON o.id = cat.organization_id WHERE cat.id = ?");
+            $catStmt->execute([$catId]);
+            $cat = $catStmt->fetch();
+            if (!$cat) jsonResponse(['success' => false, 'message' => 'Kategori tidak ditemukan'], 404);
+
+            $ins = $pdo->prepare("INSERT INTO certificates (category_id, unique_code, certificate_number, organization_id, recipient_name, recipient_role, title, event_name, description, important_data, issue_place, issue_date, signer1_name, signer1_title, signer1_signature, signer2_name, signer2_title, signer2_signature, signer3_name, signer3_title, signer3_signature, watermark_text, cert_type, intro_text, recipient_label, activity_label, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'VALID')");
+            $ids = [];
+            foreach ($items as $item) {
+                $name = trim((string)($item['recipient_name'] ?? ''));
+                if ($name === '') continue;
+                $role = trim((string)($item['recipient_role'] ?? ''));
+                $imp  = trim((string)($item['important_data'] ?? ''));
+                $uCode = generateUniqueCode($pdo, $cat['org_code']);
+                $cNum  = generateNextCertificateNumber($pdo, (int)$cat['organization_id'], $cat['issue_date']);
+                $ins->execute([
+                    $catId, $uCode, $cNum, (int)$cat['organization_id'], $name, $role,
+                    $cat['title'], $cat['event_name'], $cat['description'], $imp,
+                    $cat['issue_place'], $cat['issue_date'],
+                    $cat['signer1_name'], $cat['signer1_title'], $cat['signer1_signature'],
+                    $cat['signer2_name'], $cat['signer2_title'], $cat['signer2_signature'],
+                    $cat['signer3_name'], $cat['signer3_title'], $cat['signer3_signature'],
+                    $cat['watermark_text'], $cat['name'], $cat['intro_text'], $cat['recipient_label'], $cat['activity_label']
+                ]);
+                $ids[] = (int)$pdo->lastInsertId();
+            }
+            jsonResponse(['success' => true, 'message' => count($ids) . ' piagam berhasil ditambahkan ke kategori ' . $cat['name'], 'ids' => $ids, 'id' => $ids[0] ?? 0]);
+        }
+
         case 'certificates': {
             $orgId = (int)($_GET['org_id'] ?? 0);
+            $catId = (int)($_GET['category_id'] ?? 0);
             $status = trim($_GET['status'] ?? '');
             $certType = trim($_GET['cert_type'] ?? '');
             $search = trim($_GET['search'] ?? '');
             $where = ['1=1'];
             $params = [];
             if ($orgId > 0) { $where[] = 'c.organization_id = ?'; $params[] = $orgId; }
+            if ($catId > 0) { $where[] = 'c.category_id = ?'; $params[] = $catId; }
             if ($status === 'VALID' || $status === 'REVOKED') { $where[] = 'c.status = ?'; $params[] = $status; }
             if ($certType !== '') { $where[] = 'c.cert_type = ?'; $params[] = $certType; }
             if ($search !== '') {
-                $where[] = '(c.recipient_name LIKE ? OR c.unique_code LIKE ? OR c.certificate_number LIKE ? OR c.event_name LIKE ? OR c.cert_type LIKE ?)';
+                $where[] = '(c.recipient_name LIKE ? OR c.recipient_role LIKE ? OR c.unique_code LIKE ? OR c.certificate_number LIKE ? OR c.event_name LIKE ? OR c.cert_type LIKE ?)';
                 $like = "%{$search}%";
-                array_push($params, $like, $like, $like, $like, $like);
+                array_push($params, $like, $like, $like, $like, $like, $like);
             }
-            $sql = "SELECT c.*, o.name AS organization_name, o.code AS organization_code FROM certificates c JOIN organizations o ON o.id = c.organization_id WHERE " . implode(' AND ', $where) . " ORDER BY c.id DESC";
+            $sql = "SELECT c.*, o.name AS organization_name, o.code AS organization_code, COALESCE(cat.name, c.cert_type) AS category_name FROM certificates c JOIN organizations o ON o.id = c.organization_id LEFT JOIN certificate_categories cat ON cat.id = c.category_id WHERE " . implode(' AND ', $where) . " ORDER BY COALESCE(cat.id, 999) ASC, c.id DESC";
             $stmt = $pdo->prepare($sql);
             $stmt->execute($params);
             $stats = $pdo->query("SELECT COUNT(*) AS total, SUM(CASE WHEN status='VALID' THEN 1 ELSE 0 END) AS valid_count, SUM(CASE WHEN status='REVOKED' THEN 1 ELSE 0 END) AS revoked_count, COALESCE(SUM(scan_count),0) AS total_scans FROM certificates")->fetch();

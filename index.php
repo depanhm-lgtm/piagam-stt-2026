@@ -11,16 +11,7 @@ getDbConnection();
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg: #f1f5f9;
-            --card: #ffffff;
-            --border: #dbeafe;
-            --text: #0f172a;
-            --muted: #64748b;
-            --blue: #2563eb;
-            --blue-dark: #1e40af;
-            --navy: #1e3a8a;
-        }
+        :root { --bg:#f1f5f9; --card:#ffffff; --border:#dbeafe; --text:#0f172a; --muted:#64748b; --blue:#2563eb; --navy:#1e3a8a; }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 40%, #f1f5f9 100%); color: var(--text); min-height: 100vh; }
         .topbar { background: rgba(255,255,255,0.96); border-bottom: 2px solid #dbeafe; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; position: sticky; top: 0; z-index: 40; }
@@ -29,38 +20,43 @@ getDbConnection();
         .brand h1 { font-size: 1.1rem; font-weight: 800; color: var(--navy); }
         .brand p { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
         .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-        .tab-btn { background: #f8fafc; border: 1px solid #cbd5e1; color: #475569; padding: 9px 16px; border-radius: 10px; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
+        .tab-btn { background: #f8fafc; border: 1px solid #cbd5e1; color: #475569; padding: 9px 15px; border-radius: 10px; font-weight: 600; font-size: 0.86rem; cursor: pointer; font-family: inherit; }
         .tab-btn.active { background: linear-gradient(135deg, #2563eb, #1e40af); color: #fff; border-color: transparent; font-weight: 700; }
         .btn-verify-link { text-decoration: none; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 9px 14px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; }
 
-        .main { max-width: 1320px; margin: 0 auto; padding: 24px 20px 60px; }
+        .main { max-width: 1360px; margin: 0 auto; padding: 24px 20px 60px; }
         .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
         @media (max-width: 900px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
         .stat-card { background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--blue); border-radius: 14px; padding: 16px 18px; }
-        .stat-card .label { font-size: 0.78rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
-        .stat-card .value { font-size: 1.75rem; font-weight: 800; margin-top: 4px; color: var(--navy); }
+        .stat-card .label { font-size: 0.76rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+        .stat-card .value { font-size: 1.7rem; font-weight: 800; margin-top: 4px; color: var(--navy); }
 
         .panel { display: none; }
         .panel.active { display: block; }
         .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; margin-bottom: 20px; box-shadow: 0 6px 24px rgba(15,23,42,0.04); }
-        .card-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
-        .card-title { font-size: 1.15rem; font-weight: 800; color: var(--navy); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+        .card-title { font-size: 1.12rem; font-weight: 800; color: var(--navy); }
 
         .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
         .input, .select, .textarea { background: #f8fafc; border: 1px solid #cbd5e1; color: var(--text); padding: 10px 13px; border-radius: 10px; font-size: 0.9rem; font-family: inherit; outline: none; width: 100%; }
         .input:focus, .select:focus, .textarea:focus { border-color: var(--blue); background: #fff; }
-        .filters .input { max-width: 320px; }
-        .filters .select { max-width: 240px; }
+        .filters .input { max-width: 340px; }
+        .filters .select { max-width: 230px; }
+
+        .group-block { border: 1px solid #dbeafe; border-radius: 14px; overflow: hidden; margin-bottom: 20px; background: #fff; }
+        .group-head { background: linear-gradient(90deg, #eff6ff, #f8fafc); border-bottom: 1px solid #dbeafe; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .group-head h3 { font-size: 1.02rem; font-weight: 800; color: var(--navy); }
+        .group-ucapan { font-size: 0.82rem; color: #475569; margin-top: 2px; font-style: italic; }
 
         .table-wrap { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-        th { text-align: left; padding: 12px 10px; border-bottom: 2px solid #dbeafe; background: #f8fafc; color: #475569; font-size: 0.76rem; text-transform: uppercase; }
-        td { padding: 13px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
-        .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+        th { text-align: left; padding: 10px 12px; border-bottom: 1px solid #dbeafe; background: #f8fafc; color: #475569; font-size: 0.74rem; text-transform: uppercase; }
+        td { padding: 12px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; }
         .badge-valid { background: #dcfce7; color: #15803d; }
         .badge-revoked { background: #fee2e2; color: #b91c1c; }
-        .badge-org { background: #dbeafe; color: #1e40af; }
-        .mono { font-family: ui-monospace, monospace; font-size: 0.82rem; color: #1d4ed8; }
+        .badge-blue { background: #dbeafe; color: #1e40af; }
+        .mono { font-family: ui-monospace, monospace; font-size: 0.81rem; color: #1d4ed8; }
 
         .actions-row { display: flex; gap: 6px; flex-wrap: wrap; }
         .btn { border: none; padding: 7px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-family: inherit; }
@@ -70,14 +66,14 @@ getDbConnection();
         .btn-ghost { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
         .btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
 
-        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
         @media (max-width: 768px) { .form-grid { grid-template-columns: 1fr; } }
         .form-group { display: flex; flex-direction: column; gap: 6px; }
         .form-group.full { grid-column: 1 / -1; }
         .form-group label { font-size: 0.82rem; font-weight: 700; color: #1e293b; }
-        .sig-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px; }
-        .sig-canvas { background: #fff; border: 1px dashed #94a3b8; border-radius: 8px; width: 100%; height: 130px; cursor: crosshair; touch-action: none; display: block; }
-        .sig-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+        .sig-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px; }
+        .sig-canvas { background: #fff; border: 1px dashed #94a3b8; border-radius: 8px; width: 100%; height: 120px; cursor: crosshair; touch-action: none; display: block; }
+        .sig-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
         .toast { position: fixed; bottom: 24px; right: 24px; background: #fff; border: 2px solid #2563eb; color: #0f172a; padding: 14px 18px; border-radius: 12px; box-shadow: 0 15px 40px rgba(15,23,42,0.18); z-index: 100; display: none; font-size: 0.9rem; font-weight: 600; }
     </style>
 </head>
@@ -86,13 +82,14 @@ getDbConnection();
         <div class="brand">
             <img src="assets/logo-satya-dharma-giri.jpeg" alt="ST. Satya Dharma Giri">
             <div>
-                <h1>Sistem Piagam Digital STT</h1>
-                <p>ST. Satya Dharma Giri • ST. Wana Lestari • ST. Dwi Tunggal • ST. Bhaktiyasa</p>
+                <h1>Sistem Manajemen Piagam Digital STT</h1>
+                <p>Master Kategori Ucapan &amp; Data Penerima Grup/Juara Terkelompok</p>
             </div>
         </div>
         <div class="nav-tabs">
-            <button class="tab-btn active" onclick="switchTab('list')">📋 Daftar Piagam</button>
-            <button class="tab-btn" onclick="switchTab('create')">✨ Buat Piagam Baru</button>
+            <button class="tab-btn active" onclick="switchTab('list')">📋 Semua Piagam (1 Halaman)</button>
+            <button class="tab-btn" onclick="switchTab('quick')">⚡ Tambah Grup / Juara</button>
+            <button class="tab-btn" onclick="switchTab('categories')">🗂️ Master Kategori &amp; Ucapan</button>
             <a href="verify.php" class="btn-verify-link">🔍 Cek Keaslian</a>
         </div>
     </header>
@@ -105,130 +102,113 @@ getDbConnection();
             <div class="stat-card"><div class="label">Total Scan QR</div><div class="value" id="statScans">0</div></div>
         </div>
 
+        <!-- TAB 1: 1-PAGE GROUPED VIEW -->
         <section id="panel-list" class="panel active">
             <div class="card">
                 <div class="card-header">
-                    <div class="card-title">Daftar Piagam &amp; Manajemen Keaslian</div>
-                    <button class="btn btn-primary" onclick="openNewCertificateForm()">+ Generate Piagam Baru</button>
+                    <div class="card-title">Daftar Piagam Terkelompok per Kategori</div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button class="btn btn-primary" onclick="switchTab('quick')">⚡ + Tambah Grup / Juara</button>
+                        <button class="btn btn-ghost" onclick="switchTab('categories')">🗂️ Edit Ucapan Kategori</button>
+                    </div>
                 </div>
                 <div class="filters">
-                    <input type="text" id="filterSearch" class="input" placeholder="Cari grup/STT, kode unik, nomor, atau acara..." oninput="loadCertificates()">
-                    <select id="filterOrg" class="select" onchange="loadCertificates()"><option value="">Semua STT</option></select>
-                    <select id="filterCategory" class="select" onchange="loadCertificates()">
-                        <option value="">Semua Kategori</option>
-                        <option value="Futsal Putri">Futsal Putri</option>
-                        <option value="Futsal Putra">Futsal Putra</option>
-                        <option value="Futsal Partisipasi">Futsal Partisipasi</option>
-                        <option value="Futsal Juara">Futsal Juara</option>
-                    </select>
+                    <input type="text" id="filterSearch" class="input" placeholder="Cari nama grup, juara, kode unik, atau nomor..." oninput="loadCertificates()">
+                    <select id="filterCategory" class="select" onchange="loadCertificates()"><option value="">Semua Kategori</option></select>
                     <select id="filterStatus" class="select" onchange="loadCertificates()"><option value="">Semua Status</option><option value="VALID">VALID</option><option value="REVOKED">REVOKED</option></select>
                 </div>
-                <div class="table-wrap">
-                    <table>
-                        <thead><tr><th>Kode Unik &amp; Nomor</th><th>Kategori</th><th>Penerima / Grup</th><th>Kegiatan</th><th>Tanggal</th><th>Status</th><th>Scan</th><th>Aksi</th></tr></thead>
-                        <tbody id="certTableBody"></tbody>
-                    </table>
-                </div>
+                <div id="groupedContainer"></div>
             </div>
         </section>
 
-        <section id="panel-create" class="panel">
+        <!-- TAB 2: QUICK ADD GROUP / JUARA -->
+        <section id="panel-quick" class="panel">
             <div class="card">
                 <div class="card-header">
-                    <div class="card-title" id="formTitle">Generate Piagam Baru</div>
-                    <button class="btn btn-ghost" onclick="resetForm()">Reset Form</button>
+                    <div class="card-title">Tambah Penerima / Grup Cepat (Tanpa Isi Ulang Ucapan &amp; TTD)</div>
                 </div>
-                <form id="certForm" onsubmit="submitCertificate(event)">
-                    <input type="hidden" id="certId" value="">
-                    <div class="form-grid">
-                        <div class="form-group"><label>Pilih STT Penyelenggara / Induk *</label><select id="orgSelect" class="select" required onchange="onOrgChange()"></select></div>
-                        <div class="form-group"><label>Kategori Piagam *</label>
-                            <select id="certType" class="select" onchange="applyCertTypePreset()">
-                                <option value="Futsal Putri">Futsal Putri</option>
-                                <option value="Futsal Putra">Futsal Putra</option>
-                                <option value="Futsal Partisipasi">Futsal Partisipasi</option>
-                                <option value="Futsal Juara">Futsal Juara</option>
-                                <option value="Custom">Lainnya / Custom Sendiri</option>
-                            </select>
-                        </div>
-                        <div class="form-group full" id="customCategoryWrap" style="display:none;">
-                            <label>Nama Kategori Custom *</label>
-                            <input type="text" id="customCategoryInput" class="input" placeholder="Contoh: Panitia Pelaksana / Sponsor / Futsal Umum">
-                        </div>
-                        <div class="form-group"><label>Tanggal Terbit *</label><input type="date" id="issueDate" class="input" required onchange="refreshNumberPreview()"></div>
-                        <div class="form-group"><label>Tempat Terbit</label><input type="text" id="issuePlace" class="input" value="Mangguh"></div>
-                        <div class="form-group"><label>Nomor Piagam *</label><input type="text" id="certNumber" class="input mono" required></div>
-                        <div class="form-group"><label>Kode Unik Keamanan (QR) *</label><input type="text" id="uniqueCode" class="input mono" required></div>
-                        <div class="form-group"><label>Judul Piagam (Custom) *</label><input type="text" id="certTitle" class="input" value="PIAGAM PENGHARGAAN" required></div>
-                        <div class="form-group"><label>Kata Pembuka (Custom)</label><input type="text" id="introText" class="input" value="Diberikan Kepada :"></div>
-                        <div class="form-group"><label>Label Sebelum Penerima (misal: STT : / GRUP : / TIM : / kosong)</label><input type="text" id="recipientLabel" class="input" value="STT :" placeholder="Kosongkan jika tanpa awalan"></div>
-                        <div class="form-group"><label>Peran / Predikat / Juara (Opsional)</label><input type="text" id="recipientRole" class="input" placeholder="Contoh: JUARA I FUTSAL PUTRI / TIM PARTISIPAN"></div>
-                        <div class="form-group full" id="singleRecipientWrap">
-                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                                <label>Nama Penerima / Grup / Tim *</label>
-                                <label style="font-size:0.8rem;color:#1d4ed8;cursor:pointer;display:flex;align-items:center;gap:6px;">
-                                    <input type="checkbox" id="batchMode" onchange="toggleBatchMode()"> Buat Banyak Grup Sekaligus (misal 3 Nama Grup)
-                                </label>
-                            </div>
-                            <input type="text" id="recipientName" class="input" required placeholder="Contoh: TIM FUTSAL PUTRI A">
-                        </div>
-                        <div class="form-group full" id="batchRecipientWrap" style="display:none;">
-                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                                <label>Daftar Nama Grup / Tim (1 Nama per Baris — misal 3 Grup) *</label>
-                                <label style="font-size:0.8rem;color:#1d4ed8;cursor:pointer;display:flex;align-items:center;gap:6px;">
-                                    <input type="checkbox" id="batchModeMirror" checked onchange="document.getElementById('batchMode').checked=false;toggleBatchMode()"> Kembali ke 1 Penerima
-                                </label>
-                            </div>
-                            <textarea id="batchRecipients" class="textarea" rows="3" placeholder="GRUP PUTRI 1 - ST. WANA LESTARI&#10;GRUP PUTRI 2 - ST. DWI TUNGGAL&#10;GRUP PUTRI 3 - ST. BHAKTIYASA"></textarea>
-                            <span style="font-size:0.75rem;color:#64748b;">Sistem akan otomatis membuat 1 piagam terpisah untuk masing-masing baris dengan Nomor &amp; QR Code unik berbeda.</span>
-                        </div>
-                        <div class="form-group full"><label>Kata Penghubung Kegiatan (Custom)</label><input type="text" id="activityLabel" class="input" value="Atas partisipasinya dalam :"></div>
-                        <div class="form-group full"><label>Nama Kegiatan / Acara *</label><textarea id="eventName" class="textarea" rows="2" required></textarea></div>
-                        <div class="form-group full"><label>Deskripsi / Redaksi *</label><textarea id="description" class="textarea" rows="3" required></textarea></div>
-                        <div class="form-group full"><label>Data Penting (Tampil di Verifikasi QR)</label><textarea id="importantData" class="textarea" rows="2"></textarea></div>
-
-                        <div class="form-group"><label>Penandatangan 1 (Mekel - Nama) *</label><input type="text" id="signer1Name" class="input" required></div>
-                        <div class="form-group"><label>Penandatangan 1 (Jabatan)</label><input type="text" id="signer1Title" class="input" value="Mekel" required></div>
-                        <div class="form-group full">
-                            <label>TTD 1 (Mekel)</label>
-                            <div class="sig-box">
-                                <canvas id="sigCanvas1" class="sig-canvas" width="600" height="130"></canvas>
-                                <div class="sig-tools">
-                                    <button type="button" class="btn btn-ghost" onclick="sigPads[1].clear()">Hapus</button>
-                                    <label class="btn btn-ghost" style="cursor:pointer;">Upload TTD<input type="file" accept="image/*" style="display:none;" onchange="uploadSigToCanvas(event, 1)"></label>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="form-group"><label>Penandatangan 2 (STT - Nama)</label><input type="text" id="signer2Name" class="input"></div>
-                        <div class="form-group"><label>Penandatangan 2 (Jabatan)</label><input type="text" id="signer2Title" class="input" value="STT"></div>
-                        <div class="form-group full">
-                            <label>TTD 2 (STT)</label>
-                            <div class="sig-box">
-                                <canvas id="sigCanvas2" class="sig-canvas" width="600" height="130"></canvas>
-                                <div class="sig-tools">
-                                    <button type="button" class="btn btn-ghost" onclick="sigPads[2].clear()">Hapus</button>
-                                    <label class="btn btn-ghost" style="cursor:pointer;">Upload TTD<input type="file" accept="image/*" style="display:none;" onchange="uploadSigToCanvas(event, 2)"></label>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="form-group"><label>Penandatangan 3 (Panitia - Nama)</label><input type="text" id="signer3Name" class="input"></div>
-                        <div class="form-group"><label>Penandatangan 3 (Jabatan)</label><input type="text" id="signer3Title" class="input" value="Panitia"></div>
-                        <div class="form-group full">
-                            <label>TTD 3 (Panitia)</label>
-                            <div class="sig-box">
-                                <canvas id="sigCanvas3" class="sig-canvas" width="600" height="130"></canvas>
-                                <div class="sig-tools">
-                                    <button type="button" class="btn btn-ghost" onclick="sigPads[3].clear()">Hapus</button>
-                                    <label class="btn btn-ghost" style="cursor:pointer;">Upload TTD<input type="file" accept="image/*" style="display:none;" onchange="uploadSigToCanvas(event, 3)"></label>
-                                </div>
-                            </div>
-                        </div>
+                <form onsubmit="submitQuickAdd(event)" class="form-grid">
+                    <div class="form-group full">
+                        <label>Pilih Kategori Master Piagam *</label>
+                        <select id="qCatId" class="select" required onchange="previewSelectedCategory()"></select>
+                        <div id="qCatPreview" style="margin-top:8px;padding:12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;font-size:0.84rem;color:#1e3a8a;"></div>
                     </div>
-                    <div style="margin-top:20px;display:flex;gap:12px;justify-content:flex-end;">
-                        <button type="button" class="btn btn-ghost" onclick="switchTab('list')">Batal</button>
-                        <button type="submit" class="btn btn-primary" style="padding:12px 24px;">💾 Simpan &amp; Generate Piagam</button>
+                    <div class="form-group full">
+                        <label>Daftar Nama Grup / STT &amp; Juara Khusus (1 per baris — bisa langsung 3 grup atau lebih) *</label>
+                        <textarea id="qLines" class="textarea" rows="5" required placeholder="Contoh format (pisahkan dengan | jika ada Juara/Predikat khusus):&#10;GRUP PUTRI WANA LESTARI | JUARA I FUTSAL PUTRI&#10;GRUP PUTRI DWI TUNGGAL | JUARA II FUTSAL PUTRI&#10;GRUP PUTRI BHAKTIYASA | JUARA III FUTSAL PUTRI"></textarea>
+                        <span style="font-size:0.78rem;color:#64748b;">Cukup tulis <strong>Nama Grup</strong> saja, atau <strong>Nama Grup | Juara/Predikat Khusus</strong>. Nomor piagam &amp; Kode QR Keaslian dibuat otomatis untuk setiap baris.</span>
+                    </div>
+                    <div class="form-group full" style="align-items:flex-end;">
+                        <button type="submit" class="btn btn-primary" style="padding:12px 24px;">⚡ Generate Piagam Grup Sekarang</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- TAB 3: MASTER CATEGORIES & EDIT INDIVIDUAL -->
+        <section id="panel-categories" class="panel">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title" id="catFormTitle">Master Kategori &amp; Ucapan Piagam</div>
+                    <button class="btn btn-ghost" onclick="resetCatForm()">+ Buat Kategori Baru</button>
+                </div>
+                <p style="font-size:0.85rem;color:#475569;margin-bottom:16px;">Mengedit ucapan, acara, judul, atau TTD pada kategori di bawah ini akan <strong>otomatis memperbarui seluruh piagam</strong> di dalam kategori tersebut.</p>
+
+                <div class="table-wrap" style="margin-bottom:22px;">
+                    <table>
+                        <thead><tr><th>Nama Kategori</th><th>Judul &amp; Acara</th><th>Ucapan</th><th>Jumlah Piagam</th><th>Aksi</th></tr></thead>
+                        <tbody id="catTableBody"></tbody>
+                    </table>
+                </div>
+
+                <form id="catForm" onsubmit="saveCategory(event)" class="form-grid" style="border-top:2px solid #dbeafe;padding-top:18px;">
+                    <input type="hidden" id="cId" value="">
+                    <div class="form-group"><label>Nama Kategori *</label><input id="cName" class="input" required placeholder="Contoh: Futsal Putri"></div>
+                    <div class="form-group"><label>STT Induk</label><select id="cOrg" class="select"></select></div>
+                    <div class="form-group"><label>Judul Piagam *</label><input id="cTitle" class="input" value="PIAGAM PENGHARGAAN" required></div>
+                    <div class="form-group"><label>Kata Pembuka</label><input id="cIntro" class="input" value="Diberikan Kepada :"></div>
+                    <div class="form-group"><label>Label Sebelum Nama (GRUP : / TIM : / STT :)</label><input id="cLabel" class="input" value="GRUP :"></div>
+                    <div class="form-group"><label>Kata Penghubung Kegiatan</label><input id="cActLabel" class="input" value="Atas partisipasinya dalam :"></div>
+                    <div class="form-group"><label>Tempat Terbit</label><input id="cPlace" class="input" value="Mangguh"></div>
+                    <div class="form-group"><label>Tanggal Terbit *</label><input type="date" id="cDate" class="input" required></div>
+                    <div class="form-group full"><label>Nama Kegiatan / Acara *</label><textarea id="cEvent" class="textarea" rows="2" required></textarea></div>
+                    <div class="form-group full"><label>Ucapan / Redaksi Isi Piagam *</label><textarea id="cDesc" class="textarea" rows="3" required></textarea></div>
+
+                    <div class="form-group"><label>TTD 1 (Mekel - Nama)</label><input id="cS1N" class="input" value="Perbekel Desa Mangguh"></div>
+                    <div class="form-group"><label>TTD 1 (Jabatan)</label><input id="cS1T" class="input" value="Mekel"></div>
+                    <div class="form-group full"><div class="sig-box"><canvas id="sig1" class="sig-canvas" width="600" height="120"></canvas><div class="sig-tools"><button type="button" class="btn btn-ghost" onclick="pads[1].clear()">Hapus TTD 1</button><label class="btn btn-ghost" style="cursor:pointer;">Upload TTD 1<input type="file" accept="image/*" style="display:none;" onchange="upSig(event,1)"></label></div></div></div>
+
+                    <div class="form-group"><label>TTD 2 (STT - Nama)</label><input id="cS2N" class="input" value="Ketua ST. Satya Dharma Giri"></div>
+                    <div class="form-group"><label>TTD 2 (Jabatan)</label><input id="cS2T" class="input" value="STT"></div>
+                    <div class="form-group full"><div class="sig-box"><canvas id="sig2" class="sig-canvas" width="600" height="120"></canvas><div class="sig-tools"><button type="button" class="btn btn-ghost" onclick="pads[2].clear()">Hapus TTD 2</button><label class="btn btn-ghost" style="cursor:pointer;">Upload TTD 2<input type="file" accept="image/*" style="display:none;" onchange="upSig(event,2)"></label></div></div></div>
+
+                    <div class="form-group"><label>TTD 3 (Panitia - Nama)</label><input id="cS3N" class="input" value="Ketua Panitia Pelaksana"></div>
+                    <div class="form-group"><label>TTD 3 (Jabatan)</label><input id="cS3T" class="input" value="Panitia"></div>
+                    <div class="form-group full"><div class="sig-box"><canvas id="sig3" class="sig-canvas" width="600" height="120"></canvas><div class="sig-tools"><button type="button" class="btn btn-ghost" onclick="pads[3].clear()">Hapus TTD 3</button><label class="btn btn-ghost" style="cursor:pointer;">Upload TTD 3<input type="file" accept="image/*" style="display:none;" onchange="upSig(event,3)"></label></div></div></div>
+
+                    <div class="form-group full" style="align-items:flex-end;">
+                        <button type="submit" class="btn btn-primary" style="padding:12px 24px;">💾 Simpan Master Kategori &amp; Sinkronkan</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- TAB 4: EDIT SPECIFIC RECIPIENT -->
+        <section id="panel-edit-cert" class="panel">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title" id="editCertTitle">Edit Data Khusus Penerima / Grup</div>
+                    <button class="btn btn-ghost" onclick="switchTab('list')">← Kembali</button>
+                </div>
+                <form onsubmit="saveSingleRecipient(event)" class="form-grid">
+                    <input type="hidden" id="eId">
+                    <div class="form-group"><label>Nomor Piagam *</label><input id="eNum" class="input mono" required></div>
+                    <div class="form-group"><label>Kode Unik Keamanan *</label><input id="eCode" class="input mono" readonly></div>
+                    <div class="form-group"><label>Nama Grup / STT Penerima *</label><input id="eName" class="input" required></div>
+                    <div class="form-group"><label>Juara / Predikat Khusus</label><input id="eRole" class="input" placeholder="Kosongkan atau isi JUARA I / dll"></div>
+                    <div class="form-group full"><label>Data Khusus / Catatan (Verifikasi QR)</label><textarea id="eImp" class="textarea" rows="2"></textarea></div>
+                    <div class="form-group full" style="align-items:flex-end;">
+                        <button type="submit" class="btn btn-primary">💾 Simpan Perubahan Penerima</button>
                     </div>
                 </form>
             </div>
@@ -238,217 +218,214 @@ getDbConnection();
     <div id="toast" class="toast"></div>
 
     <script>
-        let organizations = [];
-        const sigPads = {};
-        function showToast(msg, isError = false) {
-            const el = document.getElementById('toast');
-            el.textContent = msg; el.style.borderColor = isError ? '#dc2626' : '#2563eb'; el.style.display = 'block';
-            setTimeout(() => el.style.display = 'none', 3200);
+        let categories = [], orgs = [], editCertCache = null;
+        const pads = {};
+        function showToast(msg, err = false) {
+            const t = document.getElementById('toast');
+            t.textContent = msg; t.style.borderColor = err ? '#dc2626' : '#2563eb'; t.style.display = 'block';
+            setTimeout(() => t.style.display = 'none', 3200);
         }
+        function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
         function switchTab(tab) {
             document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             document.getElementById('panel-' + tab).classList.add('active');
-            document.querySelectorAll('.tab-btn')[tab === 'list' ? 0 : 1].classList.add('active');
+            const idx = tab === 'list' ? 0 : (tab === 'quick' ? 1 : (tab === 'categories' ? 2 : -1));
+            if (idx >= 0) document.querySelectorAll('.tab-btn')[idx].classList.add('active');
         }
-        function initSignaturePad(canvasId) {
-            const canvas = document.getElementById(canvasId), ctx = canvas.getContext('2d');
-            let drawing = false, hasInk = false;
+        function initPad(id) {
+            const c = document.getElementById(id), ctx = c.getContext('2d');
+            let draw = false, ink = false;
             ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.strokeStyle = '#0f172a';
-            const getPos = e => { const r = canvas.getBoundingClientRect(); const cx = e.touches ? e.touches[0].clientX : e.clientX; const cy = e.touches ? e.touches[0].clientY : e.clientY; return { x: (cx - r.left) * (canvas.width / r.width), y: (cy - r.top) * (canvas.height / r.height) }; };
-            canvas.addEventListener('mousedown', e => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
-            canvas.addEventListener('mousemove', e => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); hasInk = true; });
-            window.addEventListener('mouseup', () => drawing = false);
-            canvas.addEventListener('touchstart', e => { e.preventDefault(); drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive: false });
-            canvas.addEventListener('touchmove', e => { if (!drawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); hasInk = true; }, { passive: false });
-            window.addEventListener('touchend', () => drawing = false);
+            const pos = e => { const r = c.getBoundingClientRect(); const x = (e.touches?e.touches[0].clientX:e.clientX)-r.left; const y = (e.touches?e.touches[0].clientY:e.clientY)-r.top; return {x:x*(c.width/r.width), y:y*(c.height/r.height)}; };
+            c.addEventListener('mousedown', e => { draw=true; ctx.beginPath(); const p=pos(e); ctx.moveTo(p.x,p.y); });
+            c.addEventListener('mousemove', e => { if(!draw)return; const p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); ink=true; });
+            window.addEventListener('mouseup', () => draw=false);
             return {
-                clear: () => { ctx.clearRect(0, 0, canvas.width, canvas.height); hasInk = false; },
-                loadDataUrl: url => { ctx.clearRect(0, 0, canvas.width, canvas.height); if (!url) { hasInk = false; return; } const img = new Image(); img.onload = () => { const s = Math.min(canvas.width/img.width, canvas.height/img.height); ctx.drawImage(img, (canvas.width-img.width*s)/2, (canvas.height-img.height*s)/2, img.width*s, img.height*s); hasInk = true; }; img.src = url; },
-                getDataUrl: () => hasInk ? canvas.toDataURL('image/png') : null
+                clear: () => { ctx.clearRect(0,0,c.width,c.height); ink=false; },
+                load: url => { ctx.clearRect(0,0,c.width,c.height); if(!url){ink=false;return;} const i=new Image(); i.onload=()=>{ const s=Math.min(c.width/i.width,c.height/i.height); ctx.drawImage(i,(c.width-i.width*s)/2,(c.height-i.height*s)/2,i.width*s,i.height*s); ink=true; }; i.src=url; },
+                get: () => ink ? c.toDataURL('image/png') : null
             };
         }
-        function uploadSigToCanvas(e, num) {
-            const f = e.target.files[0]; if (!f) return;
-            const r = new FileReader(); r.onload = ev => sigPads[num].loadDataUrl(ev.target.result); r.readAsDataURL(f);
+        function upSig(e, n) { const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=ev=>pads[n].load(ev.target.result); r.readAsDataURL(f); }
+
+        async function loadOrgs() {
+            const j = await (await fetch('api.php?action=organizations')).json();
+            orgs = j.data || [];
+            cOrg.innerHTML = orgs.map(o => `<option value="${o.id}">${esc(o.name)}</option>`).join('');
+            const sdg = orgs.find(o => o.code === 'ST-SDG');
+            if (sdg) cOrg.value = sdg.id;
         }
-        async function loadOrganizations() {
-            const json = await (await fetch('api.php?action=organizations')).json();
-            if (!json.success) return;
-            organizations = json.data;
-            filterOrg.innerHTML = '<option value="">Semua STT</option>' + organizations.map(o => `<option value="${o.id}">${o.name}</option>`).join('');
-            orgSelect.innerHTML = organizations.map(o => `<option value="${o.id}">${o.name}</option>`).join('');
+
+        async function loadCategories() {
+            const j = await (await fetch('api.php?action=categories')).json();
+            categories = j.data || [];
+            filterCategory.innerHTML = '<option value="">Semua Kategori</option>' + categories.map(c => `<option value="${c.id}">${esc(c.name)} (${c.total_certs})</option>`).join('');
+            qCatId.innerHTML = categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+            previewSelectedCategory();
+
+            catTableBody.innerHTML = categories.map(c => `
+                <tr>
+                    <td><strong>${esc(c.name)}</strong><div style="font-size:0.75rem;color:#64748b;">Label: ${esc(c.recipient_label || '-')}</div></td>
+                    <td><strong>${esc(c.title)}</strong><div style="font-size:0.78rem;color:#475569;">${esc(c.event_name)}</div></td>
+                    <td style="max-width:280px;font-size:0.8rem;color:#475569;">${esc(c.description)}</td>
+                    <td><span class="badge badge-blue">${c.total_certs} Piagam</span></td>
+                    <td><div class="actions-row">
+                        <button class="btn btn-primary" onclick="editCategory(${c.id})">✏️ Edit Master</button>
+                        <button class="btn btn-danger" onclick="deleteCategory(${c.id})">🗑️</button>
+                    </div></td>
+                </tr>`).join('');
         }
+
+        function previewSelectedCategory() {
+            const cat = categories.find(c => c.id == qCatId.value);
+            if (!cat) { qCatPreview.innerHTML = ''; return; }
+            qCatPreview.innerHTML = `<strong>Template Aktif (${esc(cat.name)}):</strong> ${esc(cat.title)} • ${esc(cat.event_name)}<br><em>Ucapan: "${esc(cat.description)}"</em>`;
+        }
+
+        async function editCategory(id) {
+            const j = await (await fetch(`api.php?action=category&id=${id}`)).json();
+            if (!j.success) return;
+            const c = j.data;
+            cId.value = c.id; catFormTitle.textContent = 'Edit Master Kategori: ' + c.name;
+            cName.value = c.name; cOrg.value = c.organization_id; cTitle.value = c.title;
+            cIntro.value = c.intro_text; cLabel.value = c.recipient_label; cActLabel.value = c.activity_label;
+            cPlace.value = c.issue_place; cDate.value = c.issue_date; cEvent.value = c.event_name; cDesc.value = c.description;
+            cS1N.value = c.signer1_name; cS1T.value = c.signer1_title; pads[1].load(c.signer1_signature);
+            cS2N.value = c.signer2_name; cS2T.value = c.signer2_title; pads[2].load(c.signer2_signature);
+            cS3N.value = c.signer3_name; cS3T.value = c.signer3_title; pads[3].load(c.signer3_signature);
+            cName.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetCatForm() {
+            catForm.reset(); cId.value = ''; catFormTitle.textContent = 'Buat Master Kategori Baru';
+            cDate.value = new Date().toISOString().split('T')[0]; cPlace.value = 'Mangguh';
+            cTitle.value = 'PIAGAM PENGHARGAAN'; cIntro.value = 'Diberikan Kepada :'; cLabel.value = 'GRUP :'; cActLabel.value = 'Atas partisipasinya dalam :';
+            cEvent.value = "EKSIBISI PERSAHABATAN CUP 1\nST. SATYA DHARMA GIRI";
+            cS1N.value = 'Perbekel Desa Mangguh'; cS1T.value = 'Mekel';
+            cS2N.value = 'Ketua ST. Satya Dharma Giri'; cS2T.value = 'STT';
+            cS3N.value = 'Ketua Panitia Pelaksana'; cS3T.value = 'Panitia';
+            pads[1].clear(); pads[2].clear(); pads[3].clear();
+        }
+
+        async function saveCategory(e) {
+            e.preventDefault();
+            const j = await (await fetch('api.php?action=save_category', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({
+                    id: cId.value ? parseInt(cId.value,10) : 0, name: cName.value, organization_id: cOrg.value,
+                    title: cTitle.value, intro_text: cIntro.value, recipient_label: cLabel.value, activity_label: cActLabel.value,
+                    issue_place: cPlace.value, issue_date: cDate.value, event_name: cEvent.value, description: cDesc.value,
+                    signer1_name: cS1N.value, signer1_title: cS1T.value, signer1_signature: pads[1].get(),
+                    signer2_name: cS2N.value, signer2_title: cS2T.value, signer2_signature: pads[2].get(),
+                    signer3_name: cS3N.value, signer3_title: cS3T.value, signer3_signature: pads[3].get(),
+                })
+            })).json();
+            showToast(j.message, !j.success);
+            if (j.success) { await loadCategories(); await loadCertificates(); }
+        }
+
+        async function deleteCategory(id) {
+            if (!confirm('Hapus kategori ini?')) return;
+            const j = await (await fetch('api.php?action=delete_category', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id}) })).json();
+            showToast(j.message, !j.success); loadCategories(); loadCertificates();
+        }
+
+        async function submitQuickAdd(e) {
+            e.preventDefault();
+            const rawLines = qLines.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+            if (!rawLines.length) return showToast('Masukkan minimal 1 nama grup/penerima', true);
+            const items = rawLines.map(line => {
+                const parts = line.split('|');
+                return { recipient_name: (parts[0] || '').trim(), recipient_role: (parts[1] || '').trim(), important_data: (parts[2] || '').trim() };
+            });
+            const j = await (await fetch('api.php?action=quick_add_recipients', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({ category_id: parseInt(qCatId.value,10), items })
+            })).json();
+            showToast(j.message, !j.success);
+            if (j.success) { qLines.value = ''; await loadCategories(); await loadCertificates(); switchTab('list'); }
+        }
+
         async function loadCertificates() {
-            const params = new URLSearchParams({ action: 'certificates', search: filterSearch.value, org_id: filterOrg.value, cert_type: filterCategory.value, status: filterStatus.value });
+            const params = new URLSearchParams({ action:'certificates', search: filterSearch.value, category_id: filterCategory.value, status: filterStatus.value });
             const json = await (await fetch('api.php?' + params)).json();
             if (!json.success) return;
             const s = json.stats || {};
             statTotal.textContent = s.total || 0; statValid.textContent = s.valid_count || 0; statRevoked.textContent = s.revoked_count || 0; statScans.textContent = s.total_scans || 0;
-            certTableBody.innerHTML = (json.data || []).map(c => `
-                <tr>
-                    <td><div class="mono"><strong>${escapeHtml(c.unique_code)}</strong></div><div style="font-size:0.78rem;color:#64748b;">${escapeHtml(c.certificate_number)}</div></td>
-                    <td><span class="badge badge-org">${escapeHtml(c.cert_type || 'Umum')}</span></td>
-                    <td><strong>${escapeHtml(c.recipient_name)}</strong>${c.recipient_role ? `<div style="font-size:0.75rem;color:#059669;font-weight:700;">${escapeHtml(c.recipient_role)}</div>` : ''}</td>
-                    <td>${escapeHtml(c.event_name)}</td>
-                    <td>${escapeHtml(c.issue_date)}</td>
-                    <td><span class="badge ${c.status === 'VALID' ? 'badge-valid' : 'badge-revoked'}">${c.status}</span></td>
-                    <td><strong>${c.scan_count}x</strong></td>
-                    <td><div class="actions-row">
-                        <a href="certificate.php?id=${c.id}" target="_blank" class="btn btn-primary">🖨️ Cetak</a>
-                        <a href="verify.php?code=${encodeURIComponent(c.unique_code)}" target="_blank" class="btn btn-emerald">🔍 QR</a>
-                        <button class="btn btn-ghost" onclick="editCertificate(${c.id})">✏️</button>
-                        <button class="btn btn-sky" onclick="toggleStatus(${c.id}, '${c.status === 'VALID' ? 'REVOKED' : 'VALID'}')">${c.status === 'VALID' ? 'Cabut' : 'Aktifkan'}</button>
-                        <button class="btn btn-danger" onclick="deleteCertificate(${c.id})">🗑️</button>
-                    </div></td>
-                </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:#64748b;padding:30px;">Belum ada piagam.</td></tr>';
+
+            const rows = json.data || [];
+            if (!rows.length) { groupedContainer.innerHTML = '<p style="text-align:center;color:#64748b;padding:30px;">Belum ada piagam ditemukan.</p>'; return; }
+
+            const groups = {};
+            rows.forEach(r => {
+                const key = r.category_name || 'Lainnya';
+                if (!groups[key]) groups[key] = { catId: r.category_id, desc: r.description, items: [] };
+                groups[key].items.push(r);
+            });
+
+            groupedContainer.innerHTML = Object.entries(groups).map(([catName, grp]) => `
+                <div class="group-block">
+                    <div class="group-head">
+                        <div>
+                            <h3>📂 Kategori: ${esc(catName)} <span class="badge badge-blue">${grp.items.length} Piagam</span></h3>
+                            <div class="group-ucapan">Ucapan: "${esc(grp.desc)}"</div>
+                        </div>
+                        ${grp.catId ? `<button class="btn btn-ghost" onclick="switchTab('categories');editCategory(${grp.catId})">✏️ Edit Ucapan &amp; TTD Kategori Ini</button>` : ''}
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Nomor Piagam &amp; Kode Keaslian</th><th>Nama Grup / STT</th><th>Juara / Predikat Khusus</th><th>Status</th><th>Scan</th><th>Aksi</th></tr></thead>
+                            <tbody>
+                                ${grp.items.map(c => `
+                                    <tr>
+                                        <td><div class="mono"><strong>${esc(c.certificate_number)}</strong></div><div class="mono" style="font-size:0.75rem;color:#475569;">${esc(c.unique_code)}</div></td>
+                                        <td><strong>${esc(c.recipient_name)}</strong></td>
+                                        <td>${c.recipient_role ? `<span class="badge badge-blue">${esc(c.recipient_role)}</span>` : '<span style="color:#94a3b8;">-</span>'}</td>
+                                        <td><span class="badge ${c.status === 'VALID' ? 'badge-valid' : 'badge-revoked'}">${c.status}</span></td>
+                                        <td><strong>${c.scan_count}x</strong></td>
+                                        <td><div class="actions-row">
+                                            <a href="certificate.php?id=${c.id}" target="_blank" class="btn btn-primary">🖨️ Cetak</a>
+                                            <a href="verify.php?code=${encodeURIComponent(c.unique_code)}" target="_blank" class="btn btn-emerald">🔍 Keaslian</a>
+                                            <button class="btn btn-ghost" onclick="openEditRecipient(${c.id})">✏️</button>
+                                            <button class="btn btn-sky" onclick="toggleStatus(${c.id}, '${c.status === 'VALID' ? 'REVOKED' : 'VALID'}')">${c.status === 'VALID' ? 'Cabut' : 'Aktifkan'}</button>
+                                            <button class="btn btn-danger" onclick="delCert(${c.id})">🗑️</button>
+                                        </div></td>
+                                    </tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>`).join('');
         }
-        async function refreshNumberPreview() {
-            if (certId.value || !orgSelect.value) return;
-            const j = await (await fetch(`api.php?action=next_number&org_id=${orgSelect.value}&date=${issueDate.value}`)).json();
-            if (j.success) { certNumber.value = j.certificate_number; uniqueCode.value = j.unique_code; }
+
+        async function openEditRecipient(id) {
+            const j = await (await fetch(`api.php?action=certificate&id=${id}`)).json();
+            if (!j.success) return;
+            editCertCache = j.data;
+            eId.value = editCertCache.id; eNum.value = editCertCache.certificate_number; eCode.value = editCertCache.unique_code;
+            eName.value = editCertCache.recipient_name; eRole.value = editCertCache.recipient_role || ''; eImp.value = editCertCache.important_data || '';
+            switchTab('edit-cert');
         }
-        function onOrgChange() {
-            refreshNumberPreview();
-            const org = organizations.find(o => o.id == orgSelect.value);
-            if (org && !certId.value) {
-                recipientName.value = org.name;
-                signer1Name.value = 'Perbekel Desa Mangguh'; signer1Title.value = 'Mekel';
-                signer2Name.value = 'Ketua ST. Satya Dharma Giri'; signer2Title.value = 'STT';
-                signer3Name.value = 'Ketua Panitia Pelaksana'; signer3Title.value = 'Panitia';
-            }
-        }
-        function toggleBatchMode() {
-            const isBatch = document.getElementById('batchMode').checked;
-            document.getElementById('singleRecipientWrap').style.display = isBatch ? 'none' : 'flex';
-            document.getElementById('batchRecipientWrap').style.display = isBatch ? 'flex' : 'none';
-            document.getElementById('recipientName').required = !isBatch;
-            if (isBatch) document.getElementById('batchModeMirror').checked = true;
-        }
-        function applyCertTypePreset() {
-            const t = certType.value;
-            document.getElementById('customCategoryWrap').style.display = (t === 'Custom') ? 'flex' : 'none';
-            if (t === 'Futsal Putri') {
-                certTitle.value = 'PIAGAM PENGHARGAAN';
-                introText.value = 'Diberikan Kepada :';
-                recipientLabel.value = 'GRUP :';
-                recipientRole.value = 'KATEGORI FUTSAL PUTRI';
-                activityLabel.value = 'Atas partisipasinya pada Kategori Futsal Putri dalam :';
-                description.value = 'Terima kasih atas semangat, sportivitas, dan kebersamaan tim yang telah ditunjukkan dalam pertandingan Futsal Putri ini.';
-            } else if (t === 'Futsal Putra') {
-                certTitle.value = 'PIAGAM PENGHARGAAN';
-                introText.value = 'Diberikan Kepada :';
-                recipientLabel.value = 'TIM :';
-                recipientRole.value = 'KATEGORI FUTSAL PUTRA';
-                activityLabel.value = 'Atas partisipasinya pada Kategori Futsal Putra dalam :';
-                description.value = 'Terima kasih atas semangat, sportivitas, dan kebersamaan yang telah ditunjukkan dalam pertandingan ini.';
-            } else if (t === 'Futsal Partisipasi') {
-                certTitle.value = 'PIAGAM PARTISIPASI';
-                introText.value = 'Diberikan Kepada :';
-                recipientLabel.value = 'STT :';
-                recipientRole.value = 'PESERTA PARTISIPASI';
-                activityLabel.value = 'Atas partisipasinya dalam :';
-                description.value = 'Terima kasih atas semangat, sportivitas, dan kebersamaan yang telah ditunjukkan dalam pertandingan ini. Semoga menjadi ajang untuk mempererat persaudaraan dan meningkatkan prestasi.';
-            } else if (t === 'Futsal Juara') {
-                certTitle.value = 'PIAGAM KEJUARAAN';
-                introText.value = 'Dengan Bangga Diberikan Kepada :';
-                recipientLabel.value = 'TIM :';
-                recipientRole.value = 'JUARA I';
-                activityLabel.value = 'Atas prestasi gemilang yang diraih dalam :';
-                description.value = 'Selamat atas pencapaian terbaiknya. Semoga prestasi ini menjadi motivasi untuk terus berkarya dan menjunjung tinggi sportivitas.';
-            }
-        }
-        function openNewCertificateForm() { resetForm(); switchTab('create'); }
-        function resetForm() {
-            certForm.reset(); certId.value = ''; formTitle.textContent = 'Generate Piagam Baru';
-            issueDate.value = new Date().toISOString().split('T')[0];
-            certType.value = 'Futsal Putri';
-            document.getElementById('customCategoryWrap').style.display = 'none';
-            document.getElementById('batchMode').checked = false;
-            toggleBatchMode();
-            applyCertTypePreset();
-            issuePlace.value = 'Mangguh';
-            eventName.value = "EKSIBISI PERSAHABATAN CUP 1\nST. SATYA DHARMA GIRI";
-            sigPads[1].clear(); sigPads[2].clear(); sigPads[3].clear(); onOrgChange();
-        }
-        async function editCertificate(id) {
-            const json = await (await fetch(`api.php?action=certificate&id=${id}`)).json();
-            if (!json.success) return showToast(json.message, true);
-            const c = json.data;
-            certId.value = c.id; formTitle.textContent = 'Edit Piagam: ' + c.unique_code;
-            document.getElementById('batchMode').checked = false; toggleBatchMode();
-            orgSelect.value = c.organization_id; issueDate.value = c.issue_date;
-            const knownTypes = ['Futsal Putri','Futsal Putra','Futsal Partisipasi','Futsal Juara'];
-            if (knownTypes.includes(c.cert_type)) {
-                certType.value = c.cert_type;
-                document.getElementById('customCategoryWrap').style.display = 'none';
-            } else {
-                certType.value = 'Custom';
-                document.getElementById('customCategoryWrap').style.display = 'flex';
-                customCategoryInput.value = c.cert_type || '';
-            }
-            introText.value = c.intro_text || 'Diberikan Kepada :';
-            recipientLabel.value = c.recipient_label ?? '';
-            activityLabel.value = c.activity_label || 'Atas partisipasinya dalam :';
-            certNumber.value = c.certificate_number; uniqueCode.value = c.unique_code;
-            certTitle.value = c.title; issuePlace.value = c.issue_place;
-            recipientName.value = c.recipient_name; recipientRole.value = c.recipient_role || '';
-            eventName.value = c.event_name; description.value = c.description; importantData.value = c.important_data || '';
-            signer1Name.value = c.signer1_name; signer1Title.value = c.signer1_title;
-            signer2Name.value = c.signer2_name || ''; signer2Title.value = c.signer2_title || '';
-            signer3Name.value = c.signer3_name || ''; signer3Title.value = c.signer3_title || '';
-            sigPads[1].loadDataUrl(c.signer1_signature); sigPads[2].loadDataUrl(c.signer2_signature); sigPads[3].loadDataUrl(c.signer3_signature);
-            switchTab('create');
-        }
-        async function submitCertificate(e) {
+        async function saveSingleRecipient(e) {
             e.preventDefault();
-            const id = certId.value;
-            const finalCategory = certType.value === 'Custom' ? (customCategoryInput.value.trim() || 'Custom') : certType.value;
-            const isBatch = !id && document.getElementById('batchMode').checked;
-
-            const payload = {
-                id: id ? parseInt(id, 10) : null, organization_id: parseInt(orgSelect.value, 10),
-                cert_type: finalCategory, intro_text: introText.value, recipient_label: recipientLabel.value, activity_label: activityLabel.value,
-                issue_date: issueDate.value, certificate_number: certNumber.value, unique_code: uniqueCode.value,
-                title: certTitle.value, issue_place: issuePlace.value, recipient_name: recipientName.value,
-                recipient_role: recipientRole.value, event_name: eventName.value, description: description.value,
-                important_data: importantData.value,
-                signer1_name: signer1Name.value, signer1_title: signer1Title.value, signer1_signature: sigPads[1].getDataUrl(),
-                signer2_name: signer2Name.value, signer2_title: signer2Title.value, signer2_signature: sigPads[2].getDataUrl(),
-                signer3_name: signer3Name.value, signer3_title: signer3Title.value, signer3_signature: sigPads[3].getDataUrl(),
-            };
-
-            let endpoint = id ? 'update_certificate' : 'create_certificate';
-            if (isBatch) {
-                const lines = batchRecipients.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-                if (!lines.length) return showToast('Masukkan minimal 1 nama grup (1 per baris)', true);
-                payload.recipients = lines;
-                endpoint = 'batch_create_certificates';
-            }
-
-            const json = await (await fetch(`api.php?action=${endpoint}`, {
-                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
-            })).json();
-            showToast(json.message, !json.success);
-            if (json.success) {
-                await loadCertificates(); switchTab('list');
-                const tid = id || json.id;
-                if (tid && confirm('Piagam berhasil disimpan! Buka halaman cetak piagam sekarang?')) window.open(`certificate.php?id=${tid}`, '_blank');
-            }
+            const p = { ...editCertCache, certificate_number: eNum.value, recipient_name: eName.value, recipient_role: eRole.value, important_data: eImp.value };
+            const j = await (await fetch('api.php?action=update_certificate', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(p) })).json();
+            showToast(j.message, !j.success);
+            if (j.success) { loadCertificates(); switchTab('list'); }
         }
         async function toggleStatus(id, status) {
-            const json = await (await fetch('api.php?action=toggle_status', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({id, status}) })).json();
-            showToast(json.message, !json.success); loadCertificates();
+            const j = await (await fetch('api.php?action=toggle_status', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id, status}) })).json();
+            showToast(j.message, !j.success); loadCertificates();
         }
-        async function deleteCertificate(id) {
+        async function delCert(id) {
             if (!confirm('Hapus piagam ini?')) return;
-            const json = await (await fetch('api.php?action=delete_certificate', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({id}) })).json();
-            showToast(json.message, !json.success); loadCertificates();
+            await fetch('api.php?action=delete_certificate', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id}) });
+            loadCategories(); loadCertificates();
         }
-        function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
         window.addEventListener('DOMContentLoaded', async () => {
-            sigPads[1] = initSignaturePad('sigCanvas1'); sigPads[2] = initSignaturePad('sigCanvas2'); sigPads[3] = initSignaturePad('sigCanvas3');
-            await loadOrganizations(); resetForm(); await loadCertificates();
+            pads[1] = initPad('sig1'); pads[2] = initPad('sig2'); pads[3] = initPad('sig3');
+            await loadOrgs(); resetCatForm(); await loadCategories(); await loadCertificates();
         });
     </script>
 </body>

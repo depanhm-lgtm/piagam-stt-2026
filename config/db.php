@@ -67,8 +67,37 @@ function initializeSchema(PDO $pdo): void {
     ");
 
     $pdo->exec("
+        CREATE TABLE IF NOT EXISTS certificate_categories (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            name VARCHAR(120) NOT NULL,
+            organization_id INT NOT NULL DEFAULT 4,
+            title VARCHAR(180) NOT NULL DEFAULT 'PIAGAM PENGHARGAAN',
+            intro_text VARCHAR(160) DEFAULT 'Diberikan Kepada :',
+            recipient_label VARCHAR(60) DEFAULT 'GRUP :',
+            activity_label VARCHAR(160) DEFAULT 'Atas partisipasinya dalam :',
+            event_name VARCHAR(255) NOT NULL,
+            description TEXT NOT NULL,
+            issue_place VARCHAR(100) DEFAULT 'Mangguh',
+            issue_date DATE NOT NULL,
+            signer1_name VARCHAR(150) NOT NULL DEFAULT 'Perbekel Desa Mangguh',
+            signer1_title VARCHAR(150) NOT NULL DEFAULT 'Mekel',
+            signer1_signature LONGTEXT NULL,
+            signer2_name VARCHAR(150) DEFAULT 'Ketua ST. Satya Dharma Giri',
+            signer2_title VARCHAR(150) DEFAULT 'STT',
+            signer2_signature LONGTEXT NULL,
+            signer3_name VARCHAR(150) DEFAULT 'Ketua Panitia Pelaksana',
+            signer3_title VARCHAR(150) DEFAULT 'Panitia',
+            signer3_signature LONGTEXT NULL,
+            watermark_text VARCHAR(180) DEFAULT 'ST. SATYA DHARMA GIRI • DESA MANGGUH',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    ");
+
+    $pdo->exec("
         CREATE TABLE IF NOT EXISTS certificates (
             id INT AUTO_INCREMENT PRIMARY KEY,
+            category_id INT NULL,
             unique_code VARCHAR(40) NOT NULL UNIQUE,
             certificate_number VARCHAR(80) NOT NULL UNIQUE,
             organization_id INT NOT NULL,
@@ -125,6 +154,11 @@ function initializeSchema(PDO $pdo): void {
         ");
     }
 
+    $colsCat = $pdo->query("SHOW COLUMNS FROM certificates LIKE 'category_id'")->fetchAll();
+    if (empty($colsCat)) {
+        $pdo->exec("ALTER TABLE certificates ADD COLUMN category_id INT NULL AFTER id");
+    }
+
     if ((int)$pdo->query("SELECT COUNT(*) FROM organizations")->fetchColumn() === 0) {
         $orgs = [
             ['ST-WL', 'ST. WANA LESTARI', 'Desa Mangguh', 'Ketua ST. Wana Lestari', 'Ketua ST. Wana Lestari', '#15803d'],
@@ -136,5 +170,26 @@ function initializeSchema(PDO $pdo): void {
         foreach ($orgs as $org) {
             $stmt->execute($org);
         }
+    }
+
+    // Seed 4 Master Categories if empty
+    if ((int)$pdo->query("SELECT COUNT(*) FROM certificate_categories")->fetchColumn() === 0) {
+        $sig1 = 'data:image/svg+xml;base64,' . base64_encode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 90"><path d="M22 62 C35 20, 52 18, 48 60 C46 72, 62 32, 78 44 C88 52, 76 68, 92 52 C108 36, 118 28, 114 58 C112 68, 132 42, 148 48 C162 54, 175 30, 192 42 C202 49, 218 38, 240 44 M28 70 Q130 62 232 68" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+        $sig2 = 'data:image/svg+xml;base64,' . base64_encode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 90"><path d="M30 56 C44 16, 68 22, 58 60 C54 74, 82 28, 96 46 C106 58, 120 34, 132 46 C144 58, 160 22, 170 52 C176 68, 195 36, 212 48 C222 55, 232 42, 242 40 M35 66 Q140 58 238 64" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+        $sig3 = 'data:image/svg+xml;base64,' . base64_encode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 90"><path d="M26 50 C40 12, 62 18, 55 56 C50 70, 78 24, 92 48 C104 64, 124 28, 138 44 C150 58, 168 30, 186 48 C198 60, 216 34, 234 44 M32 64 Q134 56 236 62" fill="none" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+
+        $sdgId = (int)($pdo->query("SELECT id FROM organizations WHERE code='ST-SDG'")->fetchColumn() ?: 4);
+        $event = "EKSIBISI PERSAHABATAN CUP 1\nST. SATYA DHARMA GIRI";
+
+        $catStmt = $pdo->prepare("INSERT INTO certificate_categories (name, organization_id, title, intro_text, recipient_label, activity_label, event_name, description, issue_place, issue_date, signer1_name, signer1_title, signer1_signature, signer2_name, signer2_title, signer2_signature, signer3_name, signer3_title, signer3_signature) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Mangguh', '2026-12-26', 'Perbekel Desa Mangguh', 'Mekel', ?, 'Ketua ST. Satya Dharma Giri', 'STT', ?, 'Ketua Panitia Pelaksana', 'Panitia', ?)");
+
+        $catStmt->execute(['Futsal Putri', $sdgId, 'PIAGAM PENGHARGAAN', 'Diberikan Kepada :', 'GRUP :', 'Atas partisipasinya pada Kategori Futsal Putri dalam :', $event, 'Terima kasih atas semangat, sportivitas, dan kebersamaan tim yang telah ditunjukkan dalam pertandingan Futsal Putri ini.', $sig1, $sig2, $sig3]);
+        $catStmt->execute(['Futsal Putra', $sdgId, 'PIAGAM PENGHARGAAN', 'Diberikan Kepada :', 'TIM :', 'Atas partisipasinya pada Kategori Futsal Putra dalam :', $event, 'Terima kasih atas semangat, sportivitas, dan kebersamaan tim yang telah ditunjukkan dalam pertandingan Futsal Putra ini.', $sig1, $sig2, $sig3]);
+        $catStmt->execute(['Futsal Partisipasi', $sdgId, 'PIAGAM PARTISIPASI', 'Diberikan Kepada :', 'STT :', 'Atas partisipasinya dalam :', $event, 'Terima kasih atas semangat, sportivitas, dan kebersamaan yang telah ditunjukkan dalam pertandingan ini. Semoga menjadi ajang untuk mempererat persaudaraan dan meningkatkan prestasi.', $sig1, $sig2, $sig3]);
+        $catStmt->execute(['Futsal Juara', $sdgId, 'PIAGAM KEJUARAAN', 'Dengan Bangga Diberikan Kepada :', 'TIM :', 'Atas prestasi gemilang yang diraih dalam :', $event, 'Selamat atas pencapaian terbaiknya. Semoga prestasi ini menjadi motivasi untuk terus berkarya dan menjunjung tinggi sportivitas.', $sig1, $sig2, $sig3]);
+
+        // Link any existing certificates without category_id to Futsal Partisipasi (id 3)
+        $partId = (int)($pdo->query("SELECT id FROM certificate_categories WHERE name='Futsal Partisipasi'")->fetchColumn() ?: 1);
+        $pdo->prepare("UPDATE certificates SET category_id = ?, cert_type = 'Futsal Partisipasi' WHERE category_id IS NULL")->execute([$partId]);
     }
 }
