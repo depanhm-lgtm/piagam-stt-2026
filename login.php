@@ -120,7 +120,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body>
     <div class="login-card">
         <div class="brand">
-            <h1>DevCore</h1>
+            <h1 style="font-size:1.55rem;letter-spacing:-0.02em;"><span style="font-weight:900;color:#1e3a8a;">Dev</span><span style="font-weight:600;color:#2563eb;">Core</span></h1>
             <p>Admin Login</p>
         </div>
 
@@ -144,7 +144,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 
     <footer class="devcore-footer">
-        <span>Powered by <strong style="color:#1e3a8a;">DevCore</strong></span>
+        <span>Powered by <span style="color:#1e3a8a;"><strong style="font-weight:900;">Dev</strong>Core</span></span>
     </footer>
 </body>
 </html>

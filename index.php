@@ -84,7 +84,7 @@ $admin = currentAdmin();
     <header class="topbar">
         <div class="brand">
             <div>
-                <h1>DevCore</h1>
+                <h1 style="font-size:1.35rem;letter-spacing:-0.02em;"><span style="font-weight:900;color:#1e3a8a;">Dev</span><span style="font-weight:600;color:#2563eb;">Core</span></h1>
             </div>
         </div>
         <div class="nav-tabs">
@@ -220,7 +220,7 @@ $admin = currentAdmin();
     <div id="toast" class="toast"></div>
 
     <footer style="text-align:center;padding:24px 16px 36px;color:#64748b;font-size:0.82rem;border-top:1px solid #dbeafe;background:#ffffff;margin-top:20px;">
-        <span>Powered by <strong style="color:#1e3a8a;">DevCore</strong></span>
+        <span>Powered by <span style="color:#1e3a8a;"><strong style="font-weight:900;">Dev</strong>Core</span></span>
     </footer>
 
     <script>

@@ -271,7 +271,7 @@ function formatIndoDate(string $dateStr): string {
         <div class="header">
             <div class="brand">
                 <div>
-                    <h1>DevCore</h1>
+                    <h1 style="font-size:1.3rem;letter-spacing:-0.02em;"><span style="font-weight:900;color:#1e3a8a;">Dev</span><span style="font-weight:600;color:#2563eb;">Core</span></h1>
                     <p>Verifikasi Keaslian Piagam</p>
                 </div>
             </div>
@@ -394,7 +394,7 @@ function formatIndoDate(string $dateStr): string {
     </div>
 
     <footer style="margin-top:28px;color:#64748b;font-size:0.8rem;font-weight:600;">
-        <span>Powered by <strong style="color:#1e3a8a;">DevCore</strong></span>
+        <span>Powered by <span style="color:#1e3a8a;"><strong style="font-weight:900;">Dev</strong>Core</span></span>
     </footer>
 </body>
 </html>
