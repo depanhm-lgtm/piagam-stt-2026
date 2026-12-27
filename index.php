@@ -77,6 +77,26 @@ $admin = currentAdmin();
         .sig-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px; }
         .sig-canvas { background: #fff; border: 1.5px dashed #94a3b8; border-radius: 10px; width: 100%; height: 220px; cursor: crosshair; touch-action: none; display: block; }
         .sig-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+        .live-preview-wrap { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 14px; padding: 16px; margin-top: 8px; }
+        .live-preview-sheet {
+            background: #ffffff;
+            border: 5px solid #d4af37;
+            outline: 2px solid #1e3a8a;
+            outline-offset: -8px;
+            border-radius: 6px;
+            padding: 22px 26px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 28px rgba(15,23,42,0.1);
+        }
+        .lp-wm { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 140px; opacity: 0.07; pointer-events: none; }
+        .lp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; position: relative; z-index: 2; }
+        .lp-head img { width: 44px; height: 44px; object-fit: contain; mix-blend-mode: multiply; }
+        .lp-title { font-family: Georgia, serif; font-size: 1.7rem; font-weight: 700; color: #92400e; font-style: italic; position: relative; z-index: 2; }
+        .lp-name { font-size: 1.25rem; font-weight: 800; color: #0f172a; margin: 6px 0; text-transform: uppercase; letter-spacing: 0.04em; position: relative; z-index: 2; }
+        .lp-sigs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; position: relative; z-index: 2; font-size: 0.78rem; }
+        .lp-sigs img { height: 34px; object-fit: contain; mix-blend-mode: multiply; margin: 2px auto; display: block; }
         .toast { position: fixed; bottom: 24px; right: 24px; background: #fff; border: 2px solid #2563eb; color: #0f172a; padding: 14px 18px; border-radius: 12px; box-shadow: 0 15px 40px rgba(15,23,42,0.18); z-index: 100; display: none; font-size: 0.9rem; font-weight: 600; }
     </style>
 </head>
@@ -192,6 +212,13 @@ $admin = currentAdmin();
                     <div class="form-group"><label>TTD 3 (Jabatan)</label><input id="cS3T" class="input" value="Panitia"></div>
                     <div class="form-group full"><div class="sig-box"><canvas id="sig3" class="sig-canvas" width="800" height="220"></canvas><div class="sig-tools"><button type="button" class="btn btn-ghost" onclick="pads[3].clear()">Hapus TTD 3</button><label class="btn btn-ghost" style="cursor:pointer;">Upload TTD 3<input type="file" accept="image/*" style="display:none;" onchange="upSig(event,3)"></label></div></div></div>
 
+                    <div class="form-group full">
+                        <label>Live Preview Piagam (Otomatis Update Saat Mengedit)</label>
+                        <div class="live-preview-wrap">
+                            <div id="catLivePreview" class="live-preview-sheet"></div>
+                        </div>
+                    </div>
+
                     <div class="form-group full" style="align-items:flex-end;">
                         <button type="submit" class="btn btn-primary" style="padding:12px 24px;">💾 Simpan Master Kategori &amp; Sinkronkan</button>
                     </div>
@@ -213,6 +240,15 @@ $admin = currentAdmin();
                     <div class="form-group"><label>Nama Grup / STT Penerima *</label><input id="eName" class="input" required></div>
                     <div class="form-group"><label>Juara / Predikat Khusus</label><input id="eRole" class="input" placeholder="Kosongkan atau isi JUARA I / dll"></div>
                     <div class="form-group full"><label>Data Khusus / Catatan (Verifikasi QR)</label><textarea id="eImp" class="textarea" rows="2"></textarea></div>
+                    <div class="form-group full">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <label>Live Preview Piagam</label>
+                            <a id="eFullPreviewBtn" href="#" target="_blank" class="btn btn-emerald" style="padding:5px 12px;font-size:0.78rem;">🖨️ Buka Preview A4 Penuh</a>
+                        </div>
+                        <div class="live-preview-wrap">
+                            <div id="editLivePreview" class="live-preview-sheet"></div>
+                        </div>
+                    </div>
                     <div class="form-group full" style="align-items:flex-end;">
                         <button type="submit" class="btn btn-primary">💾 Simpan Perubahan Penerima</button>
                     </div>
@@ -250,13 +286,13 @@ $admin = currentAdmin();
             const pos = e => { const r = c.getBoundingClientRect(); const x = (e.touches?e.touches[0].clientX:e.clientX)-r.left; const y = (e.touches?e.touches[0].clientY:e.clientY)-r.top; return {x:x*(c.width/r.width), y:y*(c.height/r.height)}; };
             c.addEventListener('mousedown', e => { draw=true; ctx.beginPath(); const p=pos(e); ctx.moveTo(p.x,p.y); });
             c.addEventListener('mousemove', e => { if(!draw)return; const p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); ink=true; });
-            window.addEventListener('mouseup', () => draw=false);
+            window.addEventListener('mouseup', () => { if(draw){ draw=false; renderCatPreview(); } });
             c.addEventListener('touchstart', e => { e.preventDefault(); draw=true; ctx.beginPath(); const p=pos(e); ctx.moveTo(p.x,p.y); }, { passive: false });
             c.addEventListener('touchmove', e => { if(!draw)return; e.preventDefault(); const p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); ink=true; }, { passive: false });
-            window.addEventListener('touchend', () => draw=false);
+            window.addEventListener('touchend', () => { if(draw){ draw=false; renderCatPreview(); } });
             return {
-                clear: () => { ctx.clearRect(0,0,c.width,c.height); ink=false; },
-                load: url => { ctx.clearRect(0,0,c.width,c.height); if(!url){ink=false;return;} const i=new Image(); i.onload=()=>{ const s=Math.min(c.width/i.width,c.height/i.height); ctx.drawImage(i,(c.width-i.width*s)/2,(c.height-i.height*s)/2,i.width*s,i.height*s); ink=true; }; i.src=url; },
+                clear: () => { ctx.clearRect(0,0,c.width,c.height); ink=false; renderCatPreview(); },
+                load: url => { ctx.clearRect(0,0,c.width,c.height); if(!url){ink=false;renderCatPreview();return;} const i=new Image(); i.onload=()=>{ const s=Math.min(c.width/i.width,c.height/i.height); ctx.drawImage(i,(c.width-i.width*s)/2,(c.height-i.height*s)/2,i.width*s,i.height*s); ink=true; renderCatPreview(); }; i.src=url; },
                 get: () => ink ? c.toDataURL('image/png') : null
             };
         }
@@ -417,12 +453,66 @@ $admin = currentAdmin();
                 </div>`).join('');
         }
 
+        function buildMiniPreviewHtml(d) {
+            return `
+                <img class="lp-wm" src="assets/logo-satya-dharma-giri.jpeg" alt="">
+                <div class="lp-head">
+                    <img src="assets/logo-satya-dharma-giri.jpeg" alt="Logo">
+                    <div style="font-size:0.7rem;color:#475569;font-family:monospace;">QR KEASLIAN<br><strong>${esc(d.code)}</strong></div>
+                </div>
+                <div class="lp-title">${esc(d.title || 'Piagam Penghargaan')}</div>
+                <div style="font-size:0.75rem;color:#475569;margin-bottom:6px;">Nomor Piagam : <strong>${esc(d.num)}</strong></div>
+                <div style="font-size:0.8rem;color:#475569;">${esc(d.intro)}</div>
+                <div class="lp-name"><span style="font-weight:600;color:#475569;font-size:0.95rem;">${esc(d.label)}</span> ${esc(d.name)}</div>
+                ${d.role ? `<div><span class="badge badge-blue">${esc(d.role)}</span></div>` : ''}
+                <div style="font-size:0.78rem;color:#475569;margin-top:6px;">${esc(d.actLabel)}</div>
+                <div style="font-size:0.9rem;font-weight:800;color:#0f172a;margin:3px 0;white-space:pre-line;">${esc(d.event)}</div>
+                <div style="font-size:0.78rem;color:#334155;font-style:italic;max-width:540px;margin:4px auto;">${esc(d.desc)}</div>
+                <div style="font-size:0.8rem;font-weight:700;color:#1e3a8a;margin-top:6px;">${esc(d.place)}, ${esc(d.date)}</div>
+                <div class="lp-sigs">
+                    <div><strong>${esc(d.s1t)}</strong>${d.s1s ? `<img src="${d.s1s}">` : '<div style="height:34px;"></div>'}<div style="border-top:1px solid #334155;padding-top:2px;">( ${esc(d.s1n)} )</div></div>
+                    <div><strong>${esc(d.s2t)}</strong>${d.s2s ? `<img src="${d.s2s}">` : '<div style="height:34px;"></div>'}<div style="border-top:1px solid #334155;padding-top:2px;">( ${esc(d.s2n)} )</div></div>
+                    <div><strong>${esc(d.s3t)}</strong>${d.s3s ? `<img src="${d.s3s}">` : '<div style="height:34px;"></div>'}<div style="border-top:1px solid #334155;padding-top:2px;">( ${esc(d.s3n)} )</div></div>
+                </div>
+            `;
+        }
+        function renderCatPreview() {
+            const el = document.getElementById('catLivePreview');
+            if (!el) return;
+            el.innerHTML = buildMiniPreviewHtml({
+                code: 'SDG-PREVIEW-2026', num: '001/PIAGAM/ST/XII/2026',
+                title: cTitle.value, intro: cIntro.value, label: cLabel.value,
+                name: 'CONTOH NAMA GRUP / STT', role: cName.value || '',
+                actLabel: cActLabel.value, event: cEvent.value, desc: cDesc.value,
+                place: cPlace.value, date: cDate.value,
+                s1t: cS1T.value, s1n: cS1N.value, s1s: pads[1] ? pads[1].get() : null,
+                s2t: cS2T.value, s2n: cS2N.value, s2s: pads[2] ? pads[2].get() : null,
+                s3t: cS3T.value, s3n: cS3N.value, s3s: pads[3] ? pads[3].get() : null,
+            });
+        }
+        function renderEditPreview() {
+            const el = document.getElementById('editLivePreview');
+            if (!el || !editCertCache) return;
+            el.innerHTML = buildMiniPreviewHtml({
+                code: eCode.value, num: eNum.value,
+                title: editCertCache.title, intro: editCertCache.intro_text, label: editCertCache.recipient_label,
+                name: eName.value, role: eRole.value,
+                actLabel: editCertCache.activity_label, event: editCertCache.event_name, desc: editCertCache.description,
+                place: editCertCache.issue_place, date: editCertCache.issue_date,
+                s1t: editCertCache.signer1_title, s1n: editCertCache.signer1_name, s1s: editCertCache.signer1_signature,
+                s2t: editCertCache.signer2_title, s2n: editCertCache.signer2_name, s2s: editCertCache.signer2_signature,
+                s3t: editCertCache.signer3_title, s3n: editCertCache.signer3_name, s3s: editCertCache.signer3_signature,
+            });
+        }
+
         async function openEditRecipient(id) {
             const j = await (await fetch(`api.php?action=certificate&id=${id}`)).json();
             if (!j.success) return;
             editCertCache = j.data;
             eId.value = editCertCache.id; eNum.value = editCertCache.certificate_number; eCode.value = editCertCache.unique_code;
             eName.value = editCertCache.recipient_name; eRole.value = editCertCache.recipient_role || ''; eImp.value = editCertCache.important_data || '';
+            eFullPreviewBtn.href = 'certificate.php?id=' + editCertCache.id;
+            renderEditPreview();
             switchTab('edit-cert');
         }
         async function saveSingleRecipient(e) {
@@ -444,7 +534,13 @@ $admin = currentAdmin();
 
         window.addEventListener('DOMContentLoaded', async () => {
             pads[1] = initPad('sig1'); pads[2] = initPad('sig2'); pads[3] = initPad('sig3');
-            await loadOrgs(); resetCatForm(); await loadCategories(); await loadCertificates();
+            ['cName','cTitle','cIntro','cLabel','cActLabel','cPlace','cDate','cEvent','cDesc','cS1N','cS1T','cS2N','cS2T','cS3N','cS3T'].forEach(id => {
+                document.getElementById(id).addEventListener('input', renderCatPreview);
+            });
+            ['eNum','eName','eRole'].forEach(id => {
+                document.getElementById(id).addEventListener('input', renderEditPreview);
+            });
+            await loadOrgs(); resetCatForm(); renderCatPreview(); await loadCategories(); await loadCertificates();
         });
     </script>
 </body>
