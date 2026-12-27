@@ -276,8 +276,8 @@ function formatIndoDate(string $dateStr): string {
                     <circle cx="45" cy="22" r="4" fill="#60a5fa"/>
                 </svg>
                 <div>
-                    <h1>DEVCORE IT • Verifikasi Piagam</h1>
-                    <p>Sistem Validasi Keaslian Dokumen Digital</p>
+                    <h1>DevCore</h1>
+                    <p>Verifikasi Keaslian Piagam</p>
                 </div>
             </div>
             <a href="login.php" class="btn-back">Login Admin</a>
@@ -403,7 +403,7 @@ function formatIndoDate(string $dateStr): string {
             <rect width="64" height="64" rx="14" fill="#1e3a8a"/>
             <path d="M18 22L28 32L18 42M32 42H46" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span>Powered by <strong style="color:#1e3a8a;">DEVCORE IT</strong> • Digital Certificate Verification</span>
+        <span>Powered by <strong style="color:#1e3a8a;">DevCore</strong></span>
     </footer>
 </body>
 </html>

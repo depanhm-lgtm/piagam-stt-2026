@@ -128,8 +128,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <defs><linearGradient id="dcGrad" x1="0" y1="0" x2="64" y2="64"><stop stop-color="#1e3a8a"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>
                 </svg>
             </div>
-            <h1>DEVCORE IT • Admin Portal</h1>
-            <p>Sistem Manajemen &amp; Generator Piagam Digital</p>
+            <h1>DevCore</h1>
+            <p>Admin Login</p>
         </div>
 
         <?php if ($error): ?>
@@ -156,7 +156,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <rect width="64" height="64" rx="14" fill="#1e3a8a"/>
             <path d="M18 22L28 32L18 42M32 42H46" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span>Powered by <strong style="color:#1e3a8a;">DEVCORE IT</strong> • Digital Certificate System</span>
+        <span>Powered by <strong style="color:#1e3a8a;">DevCore</strong></span>
     </footer>
 </body>
 </html>

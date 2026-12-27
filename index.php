@@ -90,8 +90,7 @@ $admin = currentAdmin();
                 <defs><linearGradient id="dcTop" x1="0" y1="0" x2="64" y2="64"><stop stop-color="#1e3a8a"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>
             </svg>
             <div>
-                <h1>DEVCORE IT • Sistem Piagam Digital</h1>
-                <p>Manajemen Kategori, Penerima Penghargaan &amp; Verifikasi Keaslian</p>
+                <h1>DevCore</h1>
             </div>
         </div>
         <div class="nav-tabs">
@@ -232,7 +231,7 @@ $admin = currentAdmin();
             <path d="M18 22L28 32L18 42M32 42H46" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
             <circle cx="45" cy="22" r="4" fill="#60a5fa"/>
         </svg>
-        <span>Powered by <strong style="color:#1e3a8a;">DEVCORE IT</strong> • Sistem Manajemen Piagam Digital Profesional</span>
+        <span>Powered by <strong style="color:#1e3a8a;">DevCore</strong></span>
     </footer>
 
     <script>
