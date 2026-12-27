@@ -1,9 +1,16 @@
 <?php
 header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/config/db.php';
+require_once __DIR__ . '/config/auth.php';
 
 $pdo = getDbConnection();
 $action = $_GET['action'] ?? $_POST['action'] ?? '';
+
+if (!isAdminLoggedIn()) {
+    http_response_code(401);
+    echo json_encode(['success' => false, 'message' => 'Akses ditolak. Silakan login sebagai admin terlebih dahulu.']);
+    exit;
+}
 
 function jsonResponse(array $data, int $statusCode = 200): void {
     http_response_code($statusCode);

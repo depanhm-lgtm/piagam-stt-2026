@@ -192,4 +192,20 @@ function initializeSchema(PDO $pdo): void {
         $partId = (int)($pdo->query("SELECT id FROM certificate_categories WHERE name='Futsal Partisipasi'")->fetchColumn() ?: 1);
         $pdo->prepare("UPDATE certificates SET category_id = ?, cert_type = 'Futsal Partisipasi' WHERE category_id IS NULL")->execute([$partId]);
     }
+
+    // Admins table for system authentication
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS admins (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            name VARCHAR(120) NOT NULL DEFAULT 'Administrator',
+            username VARCHAR(60) NOT NULL UNIQUE,
+            password_hash VARCHAR(255) NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    ");
+
+    if ((int)$pdo->query("SELECT COUNT(*) FROM admins")->fetchColumn() === 0) {
+        $stmt = $pdo->prepare("INSERT INTO admins (name, username, password_hash) VALUES (?, ?, ?)");
+        $stmt->execute(['Administrator Sistem', 'admin', password_hash('admin', PASSWORD_DEFAULT)]);
+    }
 }

@@ -1,6 +1,9 @@
 <?php
 require_once __DIR__ . '/config/db.php';
+require_once __DIR__ . '/config/auth.php';
+requireAdminAuth();
 getDbConnection();
+$admin = currentAdmin();
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -80,10 +83,15 @@ getDbConnection();
 <body>
     <header class="topbar">
         <div class="brand">
-            <img src="assets/logo-satya-dharma-giri.jpeg" alt="ST. Satya Dharma Giri">
+            <svg width="44" height="44" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="64" height="64" rx="14" fill="url(#dcTop)"/>
+                <path d="M18 22L28 32L18 42M32 42H46" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="45" cy="22" r="4" fill="#60a5fa"/>
+                <defs><linearGradient id="dcTop" x1="0" y1="0" x2="64" y2="64"><stop stop-color="#1e3a8a"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>
+            </svg>
             <div>
-                <h1>Sistem Manajemen Piagam Digital STT</h1>
-                <p>Master Kategori Ucapan &amp; Data Penerima Grup/Juara Terkelompok</p>
+                <h1>DEVCORE IT • Sistem Piagam Digital</h1>
+                <p>Manajemen Kategori, Penerima Penghargaan &amp; Verifikasi Keaslian</p>
             </div>
         </div>
         <div class="nav-tabs">
@@ -91,6 +99,7 @@ getDbConnection();
             <button class="tab-btn" onclick="switchTab('quick')">⚡ Tambah Grup / Juara</button>
             <button class="tab-btn" onclick="switchTab('categories')">🗂️ Master Kategori &amp; Ucapan</button>
             <a href="verify.php" class="btn-verify-link">🔍 Cek Keaslian</a>
+            <a href="logout.php" class="btn btn-danger" style="padding:9px 14px;border-radius:10px;">Keluar (<?= htmlspecialchars($admin['username']) ?>)</a>
         </div>
     </header>
 
@@ -216,6 +225,15 @@ getDbConnection();
     </main>
 
     <div id="toast" class="toast"></div>
+
+    <footer style="text-align:center;padding:24px 16px 36px;color:#64748b;font-size:0.82rem;display:flex;align-items:center;justify-content:center;gap:8px;border-top:1px solid #dbeafe;background:#ffffff;margin-top:20px;">
+        <svg width="22" height="22" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="64" height="64" rx="14" fill="#1e3a8a"/>
+            <path d="M18 22L28 32L18 42M32 42H46" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="45" cy="22" r="4" fill="#60a5fa"/>
+        </svg>
+        <span>Powered by <strong style="color:#1e3a8a;">DEVCORE IT</strong> • Sistem Manajemen Piagam Digital Profesional</span>
+    </footer>
 
     <script>
         let categories = [], orgs = [], editCertCache = null;
