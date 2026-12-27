@@ -55,8 +55,9 @@ function formatIndoDate(string $dateStr): string {
 $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
 $scheme = $isHttps ? 'https' : 'http';
 $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+$verifyHost = ($host === 'download.piagamfutsalstsdg.devcoreit.tech') ? 'piagamfutsalstsdg.devcoreit.tech' : $host;
 $dir = rtrim(str_replace('\\', '/', dirname($_SERVER['PHP_SELF'])), '/');
-$verifyUrl = $scheme . '://' . $host . $dir . '/verify.php?code=' . urlencode($cert['unique_code']);
+$verifyUrl = $scheme . '://' . $verifyHost . $dir . '/verify.php?code=' . urlencode($cert['unique_code']);
 
 $accent = $cert['accent_color'] ?: '#1e3a8a';
 $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUMEN RESMI') . ' • ' . $cert['unique_code'];

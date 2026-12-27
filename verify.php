@@ -275,7 +275,7 @@ function formatIndoDate(string $dateStr): string {
                     <p>Verifikasi Keaslian Piagam</p>
                 </div>
             </div>
-            <a href="login.php" class="btn-back">Login Admin</a>
+            <a href="<?= (($_SERVER['HTTP_HOST'] ?? '') === 'piagamfutsalstsdg.devcoreit.tech') ? 'https://download.piagamfutsalstsdg.devcoreit.tech/login.php' : 'login.php' ?>" class="btn-back">Login Admin</a>
         </div>
 
         <form class="search-box" method="GET" action="verify.php">
