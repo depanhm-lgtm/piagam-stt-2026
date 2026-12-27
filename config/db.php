@@ -208,4 +208,32 @@ function initializeSchema(PDO $pdo): void {
         $stmt = $pdo->prepare("INSERT INTO admins (name, username, password_hash) VALUES (?, ?, ?)");
         $stmt->execute(['Administrator Sistem', 'admin', password_hash('admin', PASSWORD_DEFAULT)]);
     }
+
+    // Seed 3 sample certificates matching local mode if certificates table is empty
+    if ((int)$pdo->query("SELECT COUNT(*) FROM certificates")->fetchColumn() === 0) {
+        $cat = $pdo->query("SELECT * FROM certificate_categories WHERE name='Futsal Partisipasi' LIMIT 1")->fetch();
+        if ($cat) {
+            $orgs = $pdo->query("SELECT id, code FROM organizations")->fetchAll();
+            $orgMap = [];
+            foreach ($orgs as $o) $orgMap[$o['code']] = (int)$o['id'];
+
+            $ins = $pdo->prepare("INSERT INTO certificates (category_id, unique_code, certificate_number, organization_id, recipient_name, recipient_role, title, event_name, description, important_data, issue_place, issue_date, signer1_name, signer1_title, signer1_signature, signer2_name, signer2_title, signer2_signature, signer3_name, signer3_title, signer3_signature, watermark_text, cert_type, intro_text, recipient_label, activity_label, status) VALUES (?, ?, ?, ?, ?, '', ?, ?, ?, 'Kegiatan: Eksibisi Persahabatan Cup 1 | Penyelenggara: ST. Satya Dharma Giri, Desa Mangguh', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'VALID')");
+            $samples = [
+                ['SDG-STWL-2026-A91F2C', '001/PIAGAM/ST-WL/XII/2026', $orgMap['ST-WL'] ?? 1, 'ST. WANA LESTARI'],
+                ['SDG-STDT-2026-B48D1E', '001/PIAGAM/ST-DT/XII/2026', $orgMap['ST-DT'] ?? 2, 'ST. DWI TUNGGAL'],
+                ['SDG-STBY-2026-C73E9A', '001/PIAGAM/ST-BY/XII/2026', $orgMap['ST-BY'] ?? 3, 'ST. BHAKTIYASA'],
+            ];
+            foreach ($samples as $s) {
+                $ins->execute([
+                    $cat['id'], $s[0], $s[1], $s[2], $s[3],
+                    $cat['title'], $cat['event_name'], $cat['description'],
+                    $cat['issue_place'], $cat['issue_date'],
+                    $cat['signer1_name'], $cat['signer1_title'], $cat['signer1_signature'],
+                    $cat['signer2_name'], $cat['signer2_title'], $cat['signer2_signature'],
+                    $cat['signer3_name'], $cat['signer3_title'], $cat['signer3_signature'],
+                    $cat['watermark_text'], $cat['name'], $cat['intro_text'], $cat['recipient_label'], $cat['activity_label']
+                ]);
+            }
+        }
+    }
 }
