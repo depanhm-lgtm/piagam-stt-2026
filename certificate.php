@@ -634,13 +634,6 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
                     <div class="sig-col">
                         <div class="sig-top-title"><?= e($cert['signer2_title'] ?: 'STT') ?></div>
                         <div class="sig-image-wrap">
-                            <svg class="seal-stamp" viewBox="0 0 100 100">
-                                <circle cx="50" cy="50" r="45" fill="none" stroke="#1e3a8a" stroke-width="3" stroke-dasharray="4 2"/>
-                                <circle cx="50" cy="50" r="35" fill="none" stroke="#1e3a8a" stroke-width="1.5"/>
-                                <text x="50" y="44" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#1e3a8a">SATYA DHARMA GIRI</text>
-                                <text x="50" y="56" text-anchor="middle" font-size="8" font-weight="bold" fill="#1e3a8a"><?= e($cert['organization_code']) ?></text>
-                                <text x="50" y="67" text-anchor="middle" font-size="6.5" font-weight="bold" fill="#1e3a8a">TERVERIFIKASI</text>
-                            </svg>
                             <?php if (!empty($cert['signer2_signature'])): ?>
                                 <img src="<?= e($cert['signer2_signature']) ?>" alt="TTD 2">
                             <?php endif; ?>
