@@ -132,3 +132,50 @@ function getCertificateTemplate(int $id): array {
     $all = getCertificateTemplates();
     return $all[$id] ?? $all[1];
 }
+
+function getTemplatePatternSvg(array $tpl, string $gradId = 'goldFoil'): string {
+    $p = htmlspecialchars($tpl['primary'], ENT_QUOTES, 'UTF-8');
+    $s = htmlspecialchars($tpl['secondary'], ENT_QUOTES, 'UTF-8');
+    $l = htmlspecialchars($tpl['light'], ENT_QUOTES, 'UTF-8');
+
+    switch ($tpl['pattern']) {
+        case 'diamond':
+            return "<polygon points='12,1 23,12 12,23 1,12' fill='none' stroke='url(#{$gradId})' stroke-width='1.2'/>
+                    <polygon points='12,5 19,12 12,19 5,12' fill='none' stroke='{$s}' stroke-width='0.8' opacity='0.8'/>
+                    <line x1='0' y1='12' x2='24' y2='12' stroke='{$p}' stroke-width='0.45' opacity='0.45'/>
+                    <line x1='12' y1='0' x2='12' y2='24' stroke='{$p}' stroke-width='0.45' opacity='0.45'/>
+                    <circle cx='12' cy='12' r='1.5' fill='{$p}'/>";
+        case 'geo':
+            return "<rect x='2' y='2' width='20' height='20' fill='none' stroke='{$p}' stroke-width='0.9' opacity='0.85'/>
+                    <rect x='6' y='6' width='12' height='12' fill='none' stroke='{$s}' stroke-width='0.75' opacity='0.7'/>
+                    <path d='M2,2 L6,6 M22,2 L18,6 M2,22 L6,18 M22,22 L18,18' stroke='url(#{$gradId})' stroke-width='0.9'/>
+                    <circle cx='12' cy='12' r='1.6' fill='{$s}'/>";
+        case 'artdeco':
+            return "<path d='M0,24 A12,12 0 0,1 24,24' fill='none' stroke='url(#{$gradId})' stroke-width='1.2'/>
+                    <path d='M4,24 A8,8 0 0,1 20,24' fill='none' stroke='{$s}' stroke-width='0.85' opacity='0.8'/>
+                    <path d='M12,12 L12,24 M6,14 L12,24 M18,14 L12,24' stroke='{$p}' stroke-width='0.6' opacity='0.55'/>
+                    <circle cx='12' cy='6' r='1.3' fill='{$s}' opacity='0.75'/>";
+        case 'wave':
+            return "<path d='M0,6 Q6,1 12,6 T24,6' fill='none' stroke='url(#{$gradId})' stroke-width='1.3'/>
+                    <path d='M0,12 Q6,7 12,12 T24,12' fill='none' stroke='{$s}' stroke-width='0.9' opacity='0.75'/>
+                    <path d='M0,18 Q6,13 12,18 T24,18' fill='none' stroke='{$p}' stroke-width='1.1' opacity='0.85'/>";
+        case 'floral':
+            return "<circle cx='12' cy='12' r='9' fill='none' stroke='url(#{$gradId})' stroke-width='1'/>
+                    <ellipse cx='12' cy='5.5' rx='2' ry='3.8' fill='{$l}' stroke='{$p}' stroke-width='0.65'/>
+                    <ellipse cx='12' cy='18.5' rx='2' ry='3.8' fill='{$l}' stroke='{$p}' stroke-width='0.65'/>
+                    <ellipse cx='5.5' cy='12' rx='3.8' ry='2' fill='{$l}' stroke='{$p}' stroke-width='0.65'/>
+                    <ellipse cx='18.5' cy='12' rx='3.8' ry='2' fill='{$l}' stroke='{$p}' stroke-width='0.65'/>
+                    <circle cx='12' cy='12' r='1.8' fill='{$s}'/>";
+        case 'double-ornate':
+            return "<path d='M0,4 H24 M0,20 H24 M4,0 V24 M20,0 V24' stroke='{$p}' stroke-width='0.65' opacity='0.65'/>
+                    <path d='M4,12 L12,4 L20,12 L12,20 Z' fill='none' stroke='url(#{$gradId})' stroke-width='1.1'/>
+                    <circle cx='12' cy='12' r='2.2' fill='none' stroke='{$s}' stroke-width='0.9'/>
+                    <circle cx='12' cy='12' r='0.9' fill='{$p}'/>";
+        default:
+            return "<path d='M0,12 C6,2 18,22 24,12' fill='none' stroke='url(#{$gradId})' stroke-width='1.4'/>
+                    <path d='M0,12 C6,22 18,2 24,12' fill='none' stroke='{$p}' stroke-width='1.0' opacity='0.75'/>
+                    <path d='M12,0 C2,6 22,18 12,24' fill='none' stroke='url(#{$gradId})' stroke-width='1.1' opacity='0.65'/>
+                    <polygon points='12,7 17,12 12,17 7,12' fill='none' stroke='{$s}' stroke-width='0.8'/>
+                    <circle cx='12' cy='12' r='1.5' fill='{$s}' opacity='0.8'/>";
+    }
+}

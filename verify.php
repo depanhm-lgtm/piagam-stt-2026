@@ -373,7 +373,6 @@ function formatIndoDate(string $dateStr): string {
                     <div class="scan-meta">
                         Total verifikasi scan: <strong><?= (int)$cert['scan_count'] ?>x</strong> • Diverifikasi pada <?= date('d/m/Y H:i') ?>
                     </div>
-                    <a href="certificate.php?id=<?= (int)$cert['id'] ?>" class="btn-view">Lihat &amp; Cetak Piagam</a>
                 </div>
             </div>
         <?php elseif ($searched): ?>

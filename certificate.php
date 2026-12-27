@@ -488,32 +488,7 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
                 </linearGradient>
                 <pattern id="guillochePattern" width="24" height="24" patternUnits="userSpaceOnUse">
                     <rect width="24" height="24" fill="#fffdf7"/>
-                    <?php if ($tpl['pattern'] === 'diamond'): ?>
-                        <polygon points="12,2 22,12 12,22 2,12" fill="none" stroke="url(#goldFoil)" stroke-width="1.5"/>
-                        <polygon points="12,6 18,12 12,18 6,12" fill="none" stroke="<?= e($tpl['secondary']) ?>" stroke-width="1"/>
-                        <circle cx="12" cy="12" r="1.8" fill="<?= e($tpl['primary']) ?>"/>
-                    <?php elseif ($tpl['pattern'] === 'geo' || $tpl['pattern'] === 'artdeco'): ?>
-                        <rect x="2" y="2" width="20" height="20" fill="none" stroke="<?= e($tpl['primary']) ?>" stroke-width="1.3"/>
-                        <path d="M2,12 H22 M12,2 V22" stroke="<?= e($tpl['secondary']) ?>" stroke-width="0.9" opacity="0.6"/>
-                        <circle cx="12" cy="12" r="3" fill="none" stroke="<?= e($tpl['primary']) ?>" stroke-width="1.1"/>
-                    <?php elseif ($tpl['pattern'] === 'wave'): ?>
-                        <path d="M0,8 Q6,2 12,8 T24,8" fill="none" stroke="<?= e($tpl['primary']) ?>" stroke-width="1.6"/>
-                        <path d="M0,16 Q6,10 12,16 T24,16" fill="none" stroke="<?= e($tpl['secondary']) ?>" stroke-width="1.2" opacity="0.75"/>
-                    <?php elseif ($tpl['pattern'] === 'floral'): ?>
-                        <circle cx="12" cy="12" r="8" fill="none" stroke="<?= e($tpl['primary']) ?>" stroke-width="1.2"/>
-                        <ellipse cx="12" cy="5" rx="2.5" ry="4" fill="<?= e($tpl['light']) ?>" stroke="<?= e($tpl['primary']) ?>" stroke-width="0.8"/>
-                        <ellipse cx="12" cy="19" rx="2.5" ry="4" fill="<?= e($tpl['light']) ?>" stroke="<?= e($tpl['primary']) ?>" stroke-width="0.8"/>
-                        <circle cx="12" cy="12" r="2" fill="<?= e($tpl['secondary']) ?>"/>
-                    <?php elseif ($tpl['pattern'] === 'double-ornate'): ?>
-                        <rect x="1" y="1" width="22" height="22" fill="none" stroke="<?= e($tpl['primary']) ?>" stroke-width="2"/>
-                        <line x1="0" y1="12" x2="24" y2="12" stroke="<?= e($tpl['secondary']) ?>" stroke-width="1" stroke-dasharray="3 2"/>
-                    <?php else: ?>
-                        <path d="M0,12 C6,2 18,22 24,12" fill="none" stroke="url(#goldFoil)" stroke-width="1.6"/>
-                        <path d="M0,12 C6,22 18,2 24,12" fill="none" stroke="<?= e($tpl['primary']) ?>" stroke-width="1.1" opacity="0.75"/>
-                        <path d="M12,0 C2,6 22,18 12,24" fill="none" stroke="url(#goldFoil)" stroke-width="1.3" opacity="0.7"/>
-                        <polygon points="12,7 17,12 12,17 7,12" fill="none" stroke="<?= e($tpl['secondary']) ?>" stroke-width="0.9"/>
-                        <circle cx="12" cy="12" r="1.6" fill="<?= e($tpl['secondary']) ?>" opacity="0.75"/>
-                    <?php endif; ?>
+                    <?= getTemplatePatternSvg($tpl, 'goldFoil') ?>
                 </pattern>
             </defs>
 
