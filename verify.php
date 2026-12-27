@@ -270,11 +270,6 @@ function formatIndoDate(string $dateStr): string {
     <div class="container">
         <div class="header">
             <div class="brand">
-                <svg width="46" height="46" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="64" height="64" rx="14" fill="#1e3a8a"/>
-                    <path d="M18 22L28 32L18 42M32 42H46" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    <circle cx="45" cy="22" r="4" fill="#60a5fa"/>
-                </svg>
                 <div>
                     <h1>DevCore</h1>
                     <p>Verifikasi Keaslian Piagam</p>
@@ -398,11 +393,7 @@ function formatIndoDate(string $dateStr): string {
         <?php endif; ?>
     </div>
 
-    <footer style="margin-top:28px;display:flex;align-items:center;gap:8px;color:#64748b;font-size:0.8rem;font-weight:600;">
-        <svg width="20" height="20" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="64" height="64" rx="14" fill="#1e3a8a"/>
-            <path d="M18 22L28 32L18 42M32 42H46" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+    <footer style="margin-top:28px;color:#64748b;font-size:0.8rem;font-weight:600;">
         <span>Powered by <strong style="color:#1e3a8a;">DevCore</strong></span>
     </footer>
 </body>
