@@ -1,0 +1,689 @@
+<?php
+require_once __DIR__ . '/config/db.php';
+$pdo = getDbConnection();
+
+$id = (int)($_GET['id'] ?? 0);
+$code = trim($_GET['code'] ?? '');
+
+if ($id > 0) {
+    $stmt = $pdo->prepare("
+        SELECT c.*, o.name AS organization_name, o.code AS organization_code, o.region AS organization_region, o.accent_color
+        FROM certificates c
+        JOIN organizations o ON o.id = c.organization_id
+        WHERE c.id = ?
+    ");
+    $stmt->execute([$id]);
+} elseif ($code !== '') {
+    $stmt = $pdo->prepare("
+        SELECT c.*, o.name AS organization_name, o.code AS organization_code, o.region AS organization_region, o.accent_color
+        FROM certificates c
+        JOIN organizations o ON o.id = c.organization_id
+        WHERE c.unique_code = ? OR c.certificate_number = ?
+        LIMIT 1
+    ");
+    $stmt->execute([$code, $code]);
+} else {
+    // Default to first available certificate if opened directly
+    $stmt = $pdo->query("
+        SELECT c.*, o.name AS organization_name, o.code AS organization_code, o.region AS organization_region, o.accent_color
+        FROM certificates c
+        JOIN organizations o ON o.id = c.organization_id
+        ORDER BY c.id ASC LIMIT 1
+    ");
+}
+
+$cert = $stmt->fetch();
+if (!$cert) {
+    die('Piagam tidak ditemukan di database.');
+}
+
+function e(?string $str): string {
+    return htmlspecialchars((string)$str, ENT_QUOTES, 'UTF-8');
+}
+
+function formatIndoDate(string $dateStr): string {
+    $months = [
+        1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+        5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+        9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+    ];
+    $ts = strtotime($dateStr);
+    if (!$ts) return $dateStr;
+    return date('d', $ts) . ' ' . $months[(int)date('n', $ts)] . ' ' . date('Y', $ts);
+}
+
+$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+$scheme = $isHttps ? 'https' : 'http';
+$host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+$dir = rtrim(str_replace('\\', '/', dirname($_SERVER['PHP_SELF'])), '/');
+$verifyUrl = $scheme . '://' . $host . $dir . '/verify.php?code=' . urlencode($cert['unique_code']);
+
+$accent = $cert['accent_color'] ?: '#1e3a8a';
+$watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUMEN RESMI') . ' • ' . $cert['unique_code'];
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= e($cert['title']) ?> — <?= e($cert['recipient_name']) ?></title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        @page {
+            size: A4 landscape;
+            margin: 0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: #eff6ff;
+            font-family: 'Montserrat', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        .toolbar {
+            width: 297mm;
+            max-width: 100%;
+            background: #ffffff;
+            border: 1px solid #bfdbfe;
+            border-radius: 14px;
+            padding: 12px 18px;
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            color: #0f172a;
+            box-shadow: 0 6px 20px rgba(30, 64, 175, 0.08);
+        }
+        .toolbar-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn {
+            border: none;
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: inherit;
+        }
+        .btn-blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff; }
+        .btn-green { background: #059669; color: #ffffff; }
+        .btn-light { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+
+        /* A4 Landscape Sheet */
+        .sheet {
+            width: 297mm;
+            height: 210mm;
+            background: #ffffff;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(15, 23, 42, 0.22);
+            padding: 5mm;
+            color: #0f172a;
+        }
+
+        /* True SVG Gold Braided Rope Frame */
+        .svg-border-overlay {
+            position: absolute;
+            inset: 4mm;
+            width: calc(100% - 8mm);
+            height: calc(100% - 8mm);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .inner-frame {
+            width: 100%;
+            height: 100%;
+            padding: 13mm 19mm 11mm;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 45%, #ffffff 0%, #fefdf9 75%, #faf6eb 100%);
+        }
+
+        /* WATERMARK 1: Laurel Wreath + Stars SVG in Center */
+        .watermark-wreath {
+            position: absolute;
+            top: 52%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 170mm;
+            height: 138mm;
+            opacity: 0.11;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* WATERMARK 2: Center Emblem Logo */
+        .watermark-logo {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 92mm;
+            height: 92mm;
+            opacity: 0.085;
+            pointer-events: none;
+            z-index: 1;
+            border-radius: 50%;
+        }
+
+        /* WATERMARK 0: Luxury Security Lines & Micro-Dots SVG */
+        .bg-luxury-security {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.42;
+        }
+
+        /* WATERMARK 3: Luxury Security Line & Dot Microtext with Authenticity Code */
+        .watermark-pattern {
+            position: absolute;
+            inset: -35mm;
+            z-index: 1;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            transform: rotate(-18deg);
+            opacity: 0.085;
+            user-select: none;
+        }
+        .watermark-row {
+            white-space: nowrap;
+            font-size: 7.5pt;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            color: #1e3a8a;
+            text-transform: uppercase;
+            border-top: 1px dotted #b45309;
+            border-bottom: 1px dotted #1e3a8a;
+            padding: 3px 0;
+        }
+
+        /* TOP HEADER */
+        .cert-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            z-index: 3;
+            padding: 0 4mm;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 68mm;
+        }
+        .header-logo {
+            width: 96px;
+            height: 96px;
+            object-fit: contain;
+            border: none;
+            box-shadow: none;
+            background: transparent;
+            mix-blend-mode: multiply;
+        }
+        .header-center {
+            text-align: center;
+            flex: 1;
+        }
+        .org-umbrella {
+            font-size: 8pt;
+            font-weight: 700;
+            letter-spacing: 0.22em;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+        .org-name {
+            font-size: 13.5pt;
+            font-weight: 800;
+            color: #1e3a8a;
+            letter-spacing: 0.1em;
+            margin-top: 2px;
+        }
+        .cert-number {
+            font-size: 8.5pt;
+            font-weight: 600;
+            color: #475569;
+            margin-top: 2px;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            min-width: 68mm;
+        }
+
+        /* MAIN BODY */
+        .cert-body {
+            text-align: center;
+            position: relative;
+            z-index: 3;
+            margin-top: -1mm;
+        }
+        .script-title {
+            font-family: 'Great Vibes', cursive;
+            font-size: 48pt;
+            font-weight: 400;
+            line-height: 1.15;
+            background: linear-gradient(135deg, #1c1917 0%, #854d0e 45%, #ca8a04 75%, #78350f 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
+            padding: 0 12px;
+        }
+        .subtitle {
+            font-size: 11.5pt;
+            font-weight: 500;
+            color: #475569;
+            margin-bottom: 10px;
+        }
+        .recipient-name {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 27pt;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+        .recipient-role {
+            display: inline-block;
+            font-size: 10pt;
+            font-weight: 700;
+            color: #92400e;
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(217, 119, 6, 0.35);
+            padding: 3px 14px;
+            border-radius: 999px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        .description {
+            font-size: 10.5pt;
+            line-height: 1.5;
+            color: #334155;
+            max-width: 195mm;
+            margin: 0 auto 6px;
+        }
+        .event-name {
+            font-size: 13pt;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: 0.03em;
+            margin-bottom: 4px;
+        }
+        .issue-date-line {
+            font-size: 10.5pt;
+            color: #475569;
+            font-weight: 500;
+        }
+
+        /* FOOTER */
+        .cert-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 10mm;
+            position: relative;
+            z-index: 3;
+            padding: 0 4mm;
+        }
+        .signatures-3 {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8mm;
+            align-items: end;
+        }
+        .sig-col {
+            text-align: center;
+            position: relative;
+        }
+        .sig-top-title {
+            font-size: 10.5pt;
+            font-weight: 700;
+            color: #1e3a8a;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 1px;
+        }
+        .sig-image-wrap {
+            height: 17mm;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .sig-image-wrap img {
+            max-height: 16mm;
+            max-width: 44mm;
+            object-fit: contain;
+            mix-blend-mode: multiply;
+            position: relative;
+            z-index: 2;
+        }
+        .seal-stamp {
+            position: absolute;
+            right: -4px;
+            top: -4px;
+            width: 54px;
+            height: 54px;
+            opacity: 0.34;
+            z-index: 1;
+            pointer-events: none;
+            transform: rotate(-10deg);
+        }
+        .sig-line {
+            border-top: 1.3px solid #1e293b;
+            padding-top: 4px;
+            font-size: 10.5pt;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        /* Center QR Verification */
+        .qr-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 3px;
+        }
+        .qr-box {
+            padding: 0;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+        }
+        #qrcode {
+            width: 64px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .qr-code-text {
+            font-family: ui-monospace, monospace;
+            font-size: 7.5pt;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .qr-label {
+            font-size: 6.8pt;
+            font-weight: 700;
+            color: #1d4ed8;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .revoked-stamp {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-18deg);
+            border: 6px solid #dc2626;
+            color: #dc2626;
+            font-size: 32pt;
+            font-weight: 900;
+            padding: 10px 28px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.92);
+            z-index: 20;
+        }
+
+        @media print {
+            body { background: none; padding: 0; }
+            .toolbar { display: none !important; }
+            .sheet { box-shadow: none; margin: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <div>
+            <strong style="color:#1e3a8a;">Preview Piagam A4 Landscape</strong> •
+            <span style="color:#64748b;font-size:0.85rem;font-family:monospace;"><?= e($cert['unique_code']) ?></span>
+        </div>
+        <div class="toolbar-actions">
+            <button class="btn btn-blue" onclick="window.print()">🖨️ Cetak / Simpan PDF (A4)</button>
+            <a class="btn btn-green" href="verify.php?code=<?= urlencode($cert['unique_code']) ?>" target="_blank">🔍 Uji Scan Verifikasi</a>
+            <a class="btn btn-light" href="index.php">← Kembali ke Dashboard</a>
+        </div>
+    </div>
+
+    <div class="sheet">
+        <!-- SVG Luxury Guilloché & Ornate Filigree Border -->
+        <svg class="svg-border-overlay" viewBox="0 0 1000 700" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="goldFoil" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#92400e"/>
+                    <stop offset="22%" stop-color="#f59e0b"/>
+                    <stop offset="48%" stop-color="#fef08a"/>
+                    <stop offset="72%" stop-color="#d97706"/>
+                    <stop offset="100%" stop-color="#78350f"/>
+                </linearGradient>
+                <linearGradient id="royalGold" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#1e3a8a"/>
+                    <stop offset="50%" stop-color="#b45309"/>
+                    <stop offset="100%" stop-color="#1e3a8a"/>
+                </linearGradient>
+                <!-- Unique Interlocking Guilloché & Diamond Security Pattern -->
+                <pattern id="guillochePattern" width="24" height="24" patternUnits="userSpaceOnUse">
+                    <rect width="24" height="24" fill="#fffdf7"/>
+                    <path d="M0,12 C6,2 18,22 24,12" fill="none" stroke="url(#goldFoil)" stroke-width="1.6"/>
+                    <path d="M0,12 C6,22 18,2 24,12" fill="none" stroke="#92400e" stroke-width="1.1" opacity="0.75"/>
+                    <path d="M12,0 C2,6 22,18 12,24" fill="none" stroke="url(#goldFoil)" stroke-width="1.3" opacity="0.7"/>
+                    <path d="M12,0 C22,6 2,18 12,24" fill="none" stroke="#1e3a8a" stroke-width="0.8" opacity="0.45"/>
+                    <polygon points="12,7 17,12 12,17 7,12" fill="none" stroke="#d97706" stroke-width="0.9"/>
+                    <circle cx="12" cy="12" r="1.6" fill="#1e3a8a" opacity="0.75"/>
+                </pattern>
+            </defs>
+
+            <!-- Outer Luxury Bevel -->
+            <rect x="3" y="3" width="994" height="694" fill="none" stroke="url(#goldFoil)" stroke-width="4"/>
+            <!-- Unique Guilloché Security Band (masked as border frame) -->
+            <path d="M5,5 H995 V695 H5 Z M24,24 V676 H976 V24 Z" fill="url(#guillochePattern)" fill-rule="evenodd"/>
+            <!-- Precision Inner Double Frame -->
+            <rect x="24" y="24" width="952" height="652" fill="none" stroke="url(#goldFoil)" stroke-width="2.2"/>
+            <rect x="29" y="29" width="942" height="642" fill="none" stroke="#1e3a8a" stroke-width="0.9" opacity="0.65"/>
+
+            <!-- Ornate Corner Medallions (4 Corners) -->
+            <g id="cornerTL" transform="translate(5,5)">
+                <path d="M0,0 L56,0 C40,6 28,16 24,24 C16,28 6,40 0,56 Z" fill="url(#goldFoil)" stroke="#78350f" stroke-width="1"/>
+                <path d="M6,6 L38,6 C26,12 18,20 12,32 L6,38 Z" fill="#1e3a8a" opacity="0.9"/>
+                <circle cx="16" cy="16" r="5" fill="#fef08a" stroke="#92400e" stroke-width="1"/>
+                <path d="M26,14 Q40,14 48,6 M14,26 Q14,40 6,48" fill="none" stroke="#fef08a" stroke-width="1.3"/>
+            </g>
+            <use href="#cornerTL" transform="translate(1000,0) scale(-1,1)"/>
+            <use href="#cornerTL" transform="translate(0,700) scale(1,-1)"/>
+            <use href="#cornerTL" transform="translate(1000,700) scale(-1,-1)"/>
+        </svg>
+
+        <div class="inner-frame">
+            <!-- Watermark 0: Luxury Sovereign Banknote Lines & Micro-Dots -->
+            <svg class="bg-luxury-security" viewBox="0 0 1000 700" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <pattern id="microDots" width="16" height="16" patternUnits="userSpaceOnUse">
+                        <circle cx="4" cy="4" r="0.85" fill="#b45309" opacity="0.32"/>
+                        <circle cx="12" cy="12" r="0.7" fill="#1e3a8a" opacity="0.24"/>
+                        <line x1="0" y1="8" x2="16" y2="8" stroke="#d4af37" stroke-width="0.25" stroke-dasharray="1 3" opacity="0.35"/>
+                    </pattern>
+                </defs>
+                <rect width="1000" height="700" fill="url(#microDots)"/>
+                <!-- Sweeping Guilloche Security Waves -->
+                <path d="M0,120 Q250,40 500,120 T1000,120" fill="none" stroke="#d4af37" stroke-width="0.9" stroke-dasharray="3 2" opacity="0.4"/>
+                <path d="M0,132 Q250,52 500,132 T1000,132" fill="none" stroke="#1e3a8a" stroke-width="0.6" opacity="0.25"/>
+                <path d="M0,565 Q250,645 500,565 T1000,565" fill="none" stroke="#d4af37" stroke-width="0.9" stroke-dasharray="3 2" opacity="0.4"/>
+                <path d="M0,577 Q250,657 500,577 T1000,577" fill="none" stroke="#1e3a8a" stroke-width="0.6" opacity="0.25"/>
+                <!-- Concentric Luxury Rosette Rings -->
+                <circle cx="500" cy="350" r="215" fill="none" stroke="#d4af37" stroke-width="0.8" stroke-dasharray="2 4" opacity="0.35"/>
+                <circle cx="500" cy="350" r="228" fill="none" stroke="#1e3a8a" stroke-width="0.6" stroke-dasharray="1 5" opacity="0.28"/>
+            </svg>
+
+            <!-- Watermark 1: Laurel Wreath & Stars -->
+            <svg class="watermark-wreath" viewBox="0 0 600 450" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M165 360 C110 310, 95 210, 145 110" stroke="#64748b" stroke-width="4" fill="none"/>
+                <g fill="#64748b">
+                    <ellipse cx="135" cy="335" rx="18" ry="8" transform="rotate(-35 135 335)"/>
+                    <ellipse cx="118" cy="300" rx="18" ry="8" transform="rotate(-25 118 300)"/>
+                    <ellipse cx="106" cy="260" rx="18" ry="8" transform="rotate(-15 106 260)"/>
+                    <ellipse cx="103" cy="220" rx="18" ry="8" transform="rotate(0 103 220)"/>
+                    <ellipse cx="108" cy="180" rx="18" ry="8" transform="rotate(15 108 180)"/>
+                    <ellipse cx="122" cy="142" rx="18" ry="8" transform="rotate(30 122 142)"/>
+                    <ellipse cx="145" cy="108" rx="16" ry="7" transform="rotate(45 145 108)"/>
+                </g>
+                <path d="M435 360 C490 310, 505 210, 455 110" stroke="#64748b" stroke-width="4" fill="none"/>
+                <g fill="#64748b">
+                    <ellipse cx="465" cy="335" rx="18" ry="8" transform="rotate(35 465 335)"/>
+                    <ellipse cx="482" cy="300" rx="18" ry="8" transform="rotate(25 482 300)"/>
+                    <ellipse cx="494" cy="260" rx="18" ry="8" transform="rotate(15 494 260)"/>
+                    <ellipse cx="497" cy="220" rx="18" ry="8" transform="rotate(0 497 220)"/>
+                    <ellipse cx="492" cy="180" rx="18" ry="8" transform="rotate(-15 492 180)"/>
+                    <ellipse cx="478" cy="142" rx="18" ry="8" transform="rotate(-30 478 142)"/>
+                    <ellipse cx="455" cy="108" rx="16" ry="7" transform="rotate(-45 455 108)"/>
+                </g>
+                <polygon points="300,378 306,392 321,392 309,401 313,416 300,407 287,416 291,401 279,392 294,392" fill="#64748b"/>
+                <polygon points="245,375 249,385 260,385 251,391 254,401 245,395 236,401 239,391 230,385 241,385" fill="#64748b"/>
+                <polygon points="355,375 359,385 370,385 361,391 364,401 355,395 346,401 349,391 340,385 351,385" fill="#64748b"/>
+            </svg>
+
+            <!-- Watermark 2: Logo Satya Dharma Giri -->
+            <img class="watermark-logo" src="assets/logo-satya-dharma-giri.jpeg" alt="Watermark Logo">
+
+            <?php if ($cert['status'] === 'REVOKED'): ?>
+                <div class="revoked-stamp">TIDAK BERLAKU / DICABUT</div>
+            <?php endif; ?>
+
+            <!-- Header -->
+            <div class="cert-header">
+                <div class="header-left">
+                    <img class="header-logo" src="assets/logo-satya-dharma-giri.jpeg" alt="ST. Satya Dharma Giri">
+                </div>
+
+                <div class="header-right">
+                    <div style="text-align:right;font-size:6.8pt;font-weight:700;color:#475569;line-height:1.35;">
+                        SCAN KEASLIAN<br>
+                        <span style="font-family:monospace;color:#1e3a8a;"><?= e($cert['unique_code']) ?></span>
+                    </div>
+                    <div class="qr-box">
+                        <div id="qrcode"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div class="cert-body" style="padding:0 8mm;margin-top:-7mm;">
+                <div class="script-title" style="font-size:56pt;margin-bottom:2px;"><?= e(ucwords(strtolower($cert['title']))) ?></div>
+                <div style="font-size:11pt;font-weight:600;color:#475569;letter-spacing:0.04em;margin-bottom:8px;">Nomor Piagam : <strong style="color:#0f172a;"><?= e($cert['certificate_number']) ?></strong></div>
+
+                <div class="subtitle" style="font-size:12pt;margin-bottom:4px;"><?= e($cert['intro_text'] ?: 'Diberikan Kepada :') ?></div>
+                <div class="recipient-name" style="font-size:32pt;margin-bottom:2px;">
+                    <?php if (!empty($cert['recipient_label'])): ?>
+                        <span style="font-weight:600;color:#475569;font-size:21pt;letter-spacing:0.04em;"><?= e($cert['recipient_label']) ?></span>
+                    <?php endif; ?>
+                    <?= e($cert['recipient_name']) ?>
+                </div>
+                <div style="width:130mm;height:2px;margin:5px auto 8px;background:linear-gradient(90deg,transparent,#d4af37,#1e3a8a,#d4af37,transparent);"></div>
+                <?php if (!empty($cert['recipient_role'])): ?>
+                    <div><span class="recipient-role"><?= e($cert['recipient_role']) ?></span></div>
+                <?php endif; ?>
+
+                <div style="font-size:11pt;color:#475569;font-weight:600;margin-bottom:4px;"><?= e($cert['activity_label'] ?: 'Atas partisipasinya dalam :') ?></div>
+                <div class="event-name" style="font-size:15.5pt;line-height:1.35;margin-bottom:6px;color:#0f172a;"><?= nl2br(e($cert['event_name'])) ?></div>
+                <div class="description" style="font-style:italic;font-size:11pt;line-height:1.5;max-width:205mm;margin-bottom:8px;"><?= nl2br(e($cert['description'])) ?></div>
+                <div class="issue-date-line" style="font-size:11.5pt;font-weight:700;color:#1e3a8a;"><?= e($cert['issue_place']) ?>, <?= e(formatIndoDate($cert['issue_date'])) ?></div>
+            </div>
+
+            <!-- Footer: 3 Signatures (Mekel | STT | Panitia) -->
+            <div class="cert-footer" style="padding: 0 14mm; margin-bottom: 2mm;">
+                <div class="signatures-3" style="gap: 16mm;">
+                    <!-- Signer 1 (Mekel) -->
+                    <div class="sig-col">
+                        <div class="sig-top-title"><?= e($cert['signer1_title'] ?: 'Mekel') ?></div>
+                        <div class="sig-image-wrap">
+                            <?php if (!empty($cert['signer1_signature'])): ?>
+                                <img src="<?= e($cert['signer1_signature']) ?>" alt="TTD 1">
+                            <?php endif; ?>
+                        </div>
+                        <div class="sig-line">( <?= e($cert['signer1_name']) ?> )</div>
+                    </div>
+
+                    <!-- Signer 2 (STT) -->
+                    <div class="sig-col">
+                        <div class="sig-top-title"><?= e($cert['signer2_title'] ?: 'STT') ?></div>
+                        <div class="sig-image-wrap">
+                            <svg class="seal-stamp" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="45" fill="none" stroke="#1e3a8a" stroke-width="3" stroke-dasharray="4 2"/>
+                                <circle cx="50" cy="50" r="35" fill="none" stroke="#1e3a8a" stroke-width="1.5"/>
+                                <text x="50" y="44" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#1e3a8a">SATYA DHARMA GIRI</text>
+                                <text x="50" y="56" text-anchor="middle" font-size="8" font-weight="bold" fill="#1e3a8a"><?= e($cert['organization_code']) ?></text>
+                                <text x="50" y="67" text-anchor="middle" font-size="6.5" font-weight="bold" fill="#1e3a8a">TERVERIFIKASI</text>
+                            </svg>
+                            <?php if (!empty($cert['signer2_signature'])): ?>
+                                <img src="<?= e($cert['signer2_signature']) ?>" alt="TTD 2">
+                            <?php endif; ?>
+                        </div>
+                        <div class="sig-line">( <?= e($cert['signer2_name'] ?: '................') ?> )</div>
+                    </div>
+
+                    <!-- Signer 3 (Panitia) -->
+                    <div class="sig-col">
+                        <div class="sig-top-title"><?= e($cert['signer3_title'] ?: 'Panitia') ?></div>
+                        <div class="sig-image-wrap">
+                            <?php if (!empty($cert['signer3_signature'])): ?>
+                                <img src="<?= e($cert['signer3_signature']) ?>" alt="TTD 3">
+                            <?php endif; ?>
+                        </div>
+                        <div class="sig-line">( <?= e($cert['signer3_name'] ?: '................') ?> )</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const verifyUrl = <?= json_encode($verifyUrl) ?>;
+            const qrContainer = document.getElementById('qrcode');
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(qrContainer, {
+                    text: verifyUrl,
+                    width: 62,
+                    height: 62,
+                    colorDark: '#0f172a',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            } else {
+                const img = document.createElement('img');
+                img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' + encodeURIComponent(verifyUrl);
+                img.style.width = '62px';
+                img.style.height = '62px';
+                qrContainer.appendChild(img);
+            }
+        })();
+    </script>
+</body>
+</html>
