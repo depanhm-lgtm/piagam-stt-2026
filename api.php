@@ -117,6 +117,7 @@ try {
             }
             $params = [
                 $name,
+                (int)($b['template_id'] ?? 1),
                 (int)($b['organization_id'] ?? 4),
                 trim($b['title'] ?? 'PIAGAM PENGHARGAAN'),
                 trim($b['intro_text'] ?? 'Diberikan Kepada :'),
@@ -138,16 +139,16 @@ try {
             ];
 
             if ($id > 0) {
-                $sql = "UPDATE certificate_categories SET name=?, organization_id=?, title=?, intro_text=?, recipient_label=?, activity_label=?, event_name=?, description=?, issue_place=?, issue_date=?, signer1_name=?, signer1_title=?, signer1_signature=?, signer2_name=?, signer2_title=?, signer2_signature=?, signer3_name=?, signer3_title=?, signer3_signature=? WHERE id=?";
+                $sql = "UPDATE certificate_categories SET name=?, template_id=?, organization_id=?, title=?, intro_text=?, recipient_label=?, activity_label=?, event_name=?, description=?, issue_place=?, issue_date=?, signer1_name=?, signer1_title=?, signer1_signature=?, signer2_name=?, signer2_title=?, signer2_signature=?, signer3_name=?, signer3_title=?, signer3_signature=? WHERE id=?";
                 $params[] = $id;
                 $pdo->prepare($sql)->execute($params);
 
                 // Sync template changes to all certificates in this category
-                $syncSql = "UPDATE certificates SET cert_type=?, organization_id=?, title=?, intro_text=?, recipient_label=?, activity_label=?, event_name=?, description=?, issue_place=?, issue_date=?, signer1_name=?, signer1_title=?, signer1_signature=?, signer2_name=?, signer2_title=?, signer2_signature=?, signer3_name=?, signer3_title=?, signer3_signature=? WHERE category_id=?";
+                $syncSql = "UPDATE certificates SET cert_type=?, template_id=?, organization_id=?, title=?, intro_text=?, recipient_label=?, activity_label=?, event_name=?, description=?, issue_place=?, issue_date=?, signer1_name=?, signer1_title=?, signer1_signature=?, signer2_name=?, signer2_title=?, signer2_signature=?, signer3_name=?, signer3_title=?, signer3_signature=? WHERE category_id=?";
                 $pdo->prepare($syncSql)->execute($params);
                 jsonResponse(['success' => true, 'message' => 'Master kategori diperbarui & seluruh piagam dalam kategori ini ikut tersinkron!']);
             } else {
-                $sql = "INSERT INTO certificate_categories (name, organization_id, title, intro_text, recipient_label, activity_label, event_name, description, issue_place, issue_date, signer1_name, signer1_title, signer1_signature, signer2_name, signer2_title, signer2_signature, signer3_name, signer3_title, signer3_signature) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                $sql = "INSERT INTO certificate_categories (name, template_id, organization_id, title, intro_text, recipient_label, activity_label, event_name, description, issue_place, issue_date, signer1_name, signer1_title, signer1_signature, signer2_name, signer2_title, signer2_signature, signer3_name, signer3_title, signer3_signature) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
                 $pdo->prepare($sql)->execute($params);
                 jsonResponse(['success' => true, 'message' => 'Kategori baru berhasil dibuat!', 'id' => (int)$pdo->lastInsertId()]);
             }
@@ -173,7 +174,7 @@ try {
             $cat = $catStmt->fetch();
             if (!$cat) jsonResponse(['success' => false, 'message' => 'Kategori tidak ditemukan'], 404);
 
-            $ins = $pdo->prepare("INSERT INTO certificates (category_id, unique_code, certificate_number, organization_id, recipient_name, recipient_role, title, event_name, description, important_data, issue_place, issue_date, signer1_name, signer1_title, signer1_signature, signer2_name, signer2_title, signer2_signature, signer3_name, signer3_title, signer3_signature, watermark_text, cert_type, intro_text, recipient_label, activity_label, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'VALID')");
+            $ins = $pdo->prepare("INSERT INTO certificates (category_id, template_id, unique_code, certificate_number, organization_id, recipient_name, recipient_role, title, event_name, description, important_data, issue_place, issue_date, signer1_name, signer1_title, signer1_signature, signer2_name, signer2_title, signer2_signature, signer3_name, signer3_title, signer3_signature, watermark_text, cert_type, intro_text, recipient_label, activity_label, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'VALID')");
             $ids = [];
             foreach ($items as $item) {
                 $name = trim((string)($item['recipient_name'] ?? ''));
@@ -183,7 +184,7 @@ try {
                 $uCode = generateUniqueCode($pdo, $cat['org_code']);
                 $cNum  = generateNextCertificateNumber($pdo, (int)$cat['organization_id'], $cat['issue_date']);
                 $ins->execute([
-                    $catId, $uCode, $cNum, (int)$cat['organization_id'], $name, $role,
+                    $catId, (int)($cat['template_id'] ?? 1), $uCode, $cNum, (int)$cat['organization_id'], $name, $role,
                     $cat['title'], $cat['event_name'], $cat['description'], $imp,
                     $cat['issue_place'], $cat['issue_date'],
                     $cat['signer1_name'], $cat['signer1_title'], $cat['signer1_signature'],

@@ -1,9 +1,11 @@
 <?php
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/config/auth.php';
+require_once __DIR__ . '/config/templates.php';
 requireAdminAuth();
 getDbConnection();
 $admin = currentAdmin();
+$allTemplates = array_values(getCertificateTemplates());
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -217,6 +219,11 @@ $admin = currentAdmin();
                     <input type="hidden" id="cId" value="">
                     <div class="form-group"><label>Nama Kategori *</label><input id="cName" class="input" required placeholder="Contoh: Futsal Putri"></div>
                     <div class="form-group"><label>STT Induk</label><select id="cOrg" class="select"></select></div>
+                    <div class="form-group full">
+                        <label>Pilih Desain &amp; Warna Border Piagam (20 Template Tersedia) *</label>
+                        <select id="cTpl" class="select" onchange="renderCatPreview()"></select>
+                        <div id="tplSwatches" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;"></div>
+                    </div>
                     <div class="form-group"><label>Judul Piagam *</label><input id="cTitle" class="input" value="PIAGAM PENGHARGAAN" required></div>
                     <div class="form-group"><label>Kata Pembuka</label><input id="cIntro" class="input" value="Diberikan Kepada :"></div>
                     <div class="form-group"><label>Label Sebelum Nama (GRUP : / TIM : / STT :)</label><input id="cLabel" class="input" value="GRUP :"></div>
@@ -294,6 +301,7 @@ $admin = currentAdmin();
     </footer>
 
     <script>
+        const TEMPLATES = <?= json_encode($allTemplates, JSON_UNESCAPED_UNICODE) ?>;
         let categories = [], orgs = [], editCertCache = null;
         const pads = {};
         function showToast(msg, err = false) {
@@ -368,6 +376,7 @@ $admin = currentAdmin();
             if (!j.success) return;
             const c = j.data;
             cId.value = c.id; catFormTitle.textContent = 'Edit Master Kategori: ' + c.name;
+            cTpl.value = c.template_id || 1;
             cName.value = c.name; cOrg.value = c.organization_id; cTitle.value = c.title;
             cIntro.value = c.intro_text; cLabel.value = c.recipient_label; cActLabel.value = c.activity_label;
             cPlace.value = c.issue_place; cDate.value = c.issue_date; cEvent.value = c.event_name; cDesc.value = c.description;
@@ -385,6 +394,7 @@ $admin = currentAdmin();
         }
         function resetCatForm() {
             catForm.reset(); cId.value = ''; catFormTitle.textContent = 'Buat Master Kategori Baru';
+            cTpl.value = '1';
             cDate.value = new Date().toISOString().split('T')[0]; cPlace.value = 'Mangguh';
             cTitle.value = 'PIAGAM PENGHARGAAN'; cIntro.value = 'Diberikan Kepada :'; cLabel.value = 'GRUP :'; cActLabel.value = 'Atas partisipasinya dalam :';
             cEvent.value = "EKSIBISI PERSAHABATAN CUP 1\nST. SATYA DHARMA GIRI";
@@ -399,7 +409,8 @@ $admin = currentAdmin();
             const j = await (await fetch('api.php?action=save_category', {
                 method:'POST', headers:{'Content-Type':'application/json'},
                 body:JSON.stringify({
-                    id: cId.value ? parseInt(cId.value,10) : 0, name: cName.value, organization_id: cOrg.value,
+                    id: cId.value ? parseInt(cId.value,10) : 0, template_id: parseInt(cTpl.value,10) || 1,
+                    name: cName.value, organization_id: cOrg.value,
                     title: cTitle.value, intro_text: cIntro.value, recipient_label: cLabel.value, activity_label: cActLabel.value,
                     issue_place: cPlace.value, issue_date: cDate.value, event_name: cEvent.value, description: cDesc.value,
                     signer1_name: cS1N.value, signer1_title: cS1T.value, signer1_signature: pads[1].get(),
@@ -504,42 +515,52 @@ $admin = currentAdmin();
             stage.style.height = Math.round(793 * s) + 'px';
         }
         function buildMiniPreviewHtml(d) {
+            const tpl = TEMPLATES.find(t => t.id == (d.tplId || 1)) || TEMPLATES[0];
+            let pat = '';
+            if (tpl.pattern === 'diamond') {
+                pat = `<polygon points="12,2 22,12 12,22 2,12" fill="none" stroke="url(#goldFoilP)" stroke-width="1.5"/><polygon points="12,6 18,12 12,18 6,12" fill="none" stroke="${tpl.secondary}" stroke-width="1"/><circle cx="12" cy="12" r="1.8" fill="${tpl.primary}"/>`;
+            } else if (tpl.pattern === 'geo' || tpl.pattern === 'artdeco') {
+                pat = `<rect x="2" y="2" width="20" height="20" fill="none" stroke="${tpl.primary}" stroke-width="1.3"/><path d="M2,12 H22 M12,2 V22" stroke="${tpl.secondary}" stroke-width="0.9" opacity="0.6"/><circle cx="12" cy="12" r="3" fill="none" stroke="${tpl.primary}" stroke-width="1.1"/>`;
+            } else if (tpl.pattern === 'wave') {
+                pat = `<path d="M0,8 Q6,2 12,8 T24,8" fill="none" stroke="${tpl.primary}" stroke-width="1.6"/><path d="M0,16 Q6,10 12,16 T24,16" fill="none" stroke="${tpl.secondary}" stroke-width="1.2" opacity="0.75"/>`;
+            } else if (tpl.pattern === 'floral') {
+                pat = `<circle cx="12" cy="12" r="8" fill="none" stroke="${tpl.primary}" stroke-width="1.2"/><ellipse cx="12" cy="5" rx="2.5" ry="4" fill="${tpl.light}" stroke="${tpl.primary}" stroke-width="0.8"/><ellipse cx="12" cy="19" rx="2.5" ry="4" fill="${tpl.light}" stroke="${tpl.primary}" stroke-width="0.8"/><circle cx="12" cy="12" r="2" fill="${tpl.secondary}"/>`;
+            } else if (tpl.pattern === 'double-ornate') {
+                pat = `<rect x="1" y="1" width="22" height="22" fill="none" stroke="${tpl.primary}" stroke-width="2"/><line x1="0" y1="12" x2="24" y2="12" stroke="${tpl.secondary}" stroke-width="1" stroke-dasharray="3 2"/>`;
+            } else {
+                pat = `<path d="M0,12 C6,2 18,22 24,12" fill="none" stroke="url(#goldFoilP)" stroke-width="1.6"/><path d="M0,12 C6,22 18,2 24,12" fill="none" stroke="${tpl.primary}" stroke-width="1.1" opacity="0.75"/><polygon points="12,7 17,12 12,17 7,12" fill="none" stroke="${tpl.secondary}" stroke-width="0.9"/><circle cx="12" cy="12" r="1.6" fill="${tpl.secondary}" opacity="0.75"/>`;
+            }
             return `
                 <svg class="lp-border-svg" viewBox="0 0 1000 700" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
                     <defs>
                         <linearGradient id="goldFoilP" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#92400e"/><stop offset="22%" stop-color="#f59e0b"/>
-                            <stop offset="48%" stop-color="#fef08a"/><stop offset="72%" stop-color="#d97706"/><stop offset="100%" stop-color="#78350f"/>
+                            <stop offset="0%" stop-color="${tpl.primary}"/><stop offset="35%" stop-color="${tpl.light}"/>
+                            <stop offset="70%" stop-color="${tpl.primary}"/><stop offset="100%" stop-color="${tpl.secondary}"/>
                         </linearGradient>
                         <pattern id="guillocheP" width="24" height="24" patternUnits="userSpaceOnUse">
-                            <rect width="24" height="24" fill="#fffdf7"/>
-                            <path d="M0,12 C6,2 18,22 24,12" fill="none" stroke="url(#goldFoilP)" stroke-width="1.6"/>
-                            <path d="M0,12 C6,22 18,2 24,12" fill="none" stroke="#92400e" stroke-width="1.1" opacity="0.75"/>
-                            <path d="M12,0 C2,6 22,18 12,24" fill="none" stroke="url(#goldFoilP)" stroke-width="1.3" opacity="0.7"/>
-                            <polygon points="12,7 17,12 12,17 7,12" fill="none" stroke="#d97706" stroke-width="0.9"/>
-                            <circle cx="12" cy="12" r="1.6" fill="#1e3a8a" opacity="0.75"/>
+                            <rect width="24" height="24" fill="#fffdf7"/>${pat}
                         </pattern>
                     </defs>
                     <rect x="3" y="3" width="994" height="694" fill="none" stroke="url(#goldFoilP)" stroke-width="4"/>
                     <path d="M5,5 H995 V695 H5 Z M24,24 V676 H976 V24 Z" fill="url(#guillocheP)" fill-rule="evenodd"/>
-                    <rect x="24" y="24" width="952" height="652" fill="none" stroke="url(#goldFoilP)" stroke-width="2.2"/>
-                    <rect x="29" y="29" width="942" height="642" fill="none" stroke="#1e3a8a" stroke-width="0.9" opacity="0.65"/>
+                    <rect x="24" y="24" width="952" height="652" fill="none" stroke="${tpl.primary}" stroke-width="2.2"/>
+                    <rect x="29" y="29" width="942" height="642" fill="none" stroke="${tpl.secondary}" stroke-width="0.9" opacity="0.7"/>
                     <g id="cTLP" transform="translate(5,5)">
-                        <path d="M0,0 L56,0 C40,6 28,16 24,24 C16,28 6,40 0,56 Z" fill="url(#goldFoilP)" stroke="#78350f" stroke-width="1"/>
-                        <path d="M6,6 L38,6 C26,12 18,20 12,32 L6,38 Z" fill="#1e3a8a" opacity="0.9"/>
-                        <circle cx="16" cy="16" r="5" fill="#fef08a" stroke="#92400e" stroke-width="1"/>
+                        <path d="M0,0 L56,0 C40,6 28,16 24,24 C16,28 6,40 0,56 Z" fill="url(#goldFoilP)" stroke="${tpl.primary}" stroke-width="1"/>
+                        <path d="M6,6 L38,6 C26,12 18,20 12,32 L6,38 Z" fill="${tpl.secondary}" opacity="0.9"/>
+                        <circle cx="16" cy="16" r="5" fill="${tpl.light}" stroke="${tpl.primary}" stroke-width="1"/>
                     </g>
                     <use href="#cTLP" transform="translate(1000,0) scale(-1,1)"/>
                     <use href="#cTLP" transform="translate(0,700) scale(1,-1)"/>
                     <use href="#cTLP" transform="translate(1000,700) scale(-1,-1)"/>
                 </svg>
-                <div class="lp-inner">
+                <div class="lp-inner" style="background:${tpl.bg};">
                     <svg class="lp-bg-sec" viewBox="0 0 1000 700" preserveAspectRatio="none">
-                        <defs><pattern id="mDotsP" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="0.85" fill="#b45309" opacity="0.32"/><circle cx="12" cy="12" r="0.7" fill="#1e3a8a" opacity="0.24"/></pattern></defs>
+                        <defs><pattern id="mDotsP" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="0.85" fill="${tpl.primary}" opacity="0.32"/><circle cx="12" cy="12" r="0.7" fill="${tpl.secondary}" opacity="0.24"/></pattern></defs>
                         <rect width="1000" height="700" fill="url(#mDotsP)"/>
-                        <path d="M0,120 Q250,40 500,120 T1000,120" fill="none" stroke="#d4af37" stroke-width="0.9" stroke-dasharray="3 2" opacity="0.4"/>
-                        <path d="M0,565 Q250,645 500,565 T1000,565" fill="none" stroke="#d4af37" stroke-width="0.9" stroke-dasharray="3 2" opacity="0.4"/>
-                        <circle cx="500" cy="350" r="215" fill="none" stroke="#d4af37" stroke-width="0.8" stroke-dasharray="2 4" opacity="0.35"/>
+                        <path d="M0,120 Q250,40 500,120 T1000,120" fill="none" stroke="${tpl.primary}" stroke-width="0.9" stroke-dasharray="3 2" opacity="0.38"/>
+                        <path d="M0,565 Q250,645 500,565 T1000,565" fill="none" stroke="${tpl.primary}" stroke-width="0.9" stroke-dasharray="3 2" opacity="0.38"/>
+                        <circle cx="500" cy="350" r="215" fill="none" stroke="${tpl.primary}" stroke-width="0.8" stroke-dasharray="2 4" opacity="0.32"/>
                     </svg>
                     <svg class="lp-wreath" viewBox="0 0 600 450" fill="none">
                         <path d="M165 360 C110 310, 95 210, 145 110" stroke="#64748b" stroke-width="4"/><path d="M435 360 C490 310, 505 210, 455 110" stroke="#64748b" stroke-width="4"/>
@@ -550,26 +571,26 @@ $admin = currentAdmin();
                     <div class="lp-head">
                         <img src="assets/logo-satya-dharma-giri.jpeg" alt="Logo">
                         <div style="display:flex;align-items:center;gap:10px;">
-                            <div style="text-align:right;font-size:6.8pt;font-weight:700;color:#475569;line-height:1.35;">SCAN KEASLIAN<br><span style="font-family:monospace;color:#1e3a8a;">${esc(d.code)}</span></div>
+                            <div style="text-align:right;font-size:6.8pt;font-weight:700;color:#475569;line-height:1.35;">SCAN KEASLIAN<br><span style="font-family:monospace;color:${tpl.secondary};">${esc(d.code)}</span></div>
                             <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(location.origin + '/verify.php?code=' + d.code)}" style="width:62px;height:62px;mix-blend-mode:normal;" alt="QR">
                         </div>
                     </div>
                     <div class="lp-body">
-                        <div class="lp-title">${esc(titleWords(d.title || 'Piagam Penghargaan'))}</div>
+                        <div class="lp-title" style="background:${tpl.title_grad};-webkit-background-clip:text;-webkit-text-fill-color:transparent;">${esc(titleWords(d.title || 'Piagam Penghargaan'))}</div>
                         <div style="font-size:11pt;font-weight:600;color:#475569;letter-spacing:0.04em;margin-bottom:8px;">Nomor Piagam : <strong style="color:#0f172a;">${esc(d.num)}</strong></div>
                         <div style="font-size:12pt;font-weight:500;color:#475569;margin-bottom:4px;">${esc(d.intro)}</div>
                         <div class="lp-name"><span style="font-weight:600;color:#475569;font-size:21pt;letter-spacing:0.04em;">${esc(d.label)}</span> ${esc(d.name)}</div>
-                        <div style="width:490px;height:2px;margin:5px auto 8px;background:linear-gradient(90deg,transparent,#d4af37,#1e3a8a,#d4af37,transparent);"></div>
-                        ${d.role ? `<div><span class="lp-role">${esc(d.role)}</span></div>` : ''}
+                        <div style="width:490px;height:2px;margin:5px auto 8px;background:linear-gradient(90deg,transparent,${tpl.primary},${tpl.secondary},${tpl.primary},transparent);"></div>
+                        ${d.role ? `<div><span class="lp-role" style="color:${tpl.primary};border-color:${tpl.primary};">${esc(d.role)}</span></div>` : ''}
                         <div style="font-size:11pt;color:#475569;font-weight:600;margin-bottom:4px;">${esc(d.actLabel)}</div>
                         <div style="font-size:15.5pt;font-weight:800;line-height:1.35;margin-bottom:6px;color:#0f172a;white-space:pre-line;">${esc(d.event)}</div>
                         <div style="font-size:11pt;line-height:1.5;color:#334155;font-style:italic;max-width:775px;margin:0 auto 8px;">${esc(d.desc)}</div>
-                        <div style="font-size:11.5pt;font-weight:700;color:#1e3a8a;">${esc(d.place)}, ${esc(fmtIndoDate(d.date))}</div>
+                        <div style="font-size:11.5pt;font-weight:700;color:${tpl.secondary};">${esc(d.place)}, ${esc(fmtIndoDate(d.date))}</div>
                     </div>
                     <div class="lp-sigs">
-                        <div><div style="font-size:10.5pt;font-weight:700;color:#1e3a8a;text-transform:uppercase;">${esc(d.s1t)}</div><div style="height:64px;display:flex;align-items:center;justify-content:center;">${d.s1s ? `<img src="${d.s1s}">` : ''}</div><div style="border-top:1.3px solid #1e293b;padding-top:4px;font-size:10.5pt;font-weight:700;">( ${esc(d.s1n)} )</div></div>
-                        <div><div style="font-size:10.5pt;font-weight:700;color:#1e3a8a;text-transform:uppercase;">${esc(d.s2t)}</div><div style="height:64px;display:flex;align-items:center;justify-content:center;">${d.s2s ? `<img src="${d.s2s}">` : ''}</div><div style="border-top:1.3px solid #1e293b;padding-top:4px;font-size:10.5pt;font-weight:700;">( ${esc(d.s2n)} )</div></div>
-                        <div><div style="font-size:10.5pt;font-weight:700;color:#1e3a8a;text-transform:uppercase;">${esc(d.s3t)}</div><div style="height:64px;display:flex;align-items:center;justify-content:center;">${d.s3s ? `<img src="${d.s3s}">` : ''}</div><div style="border-top:1.3px solid #1e293b;padding-top:4px;font-size:10.5pt;font-weight:700;">( ${esc(d.s3n)} )</div></div>
+                        <div><div style="font-size:10.5pt;font-weight:700;color:${tpl.secondary};text-transform:uppercase;">${esc(d.s1t)}</div><div style="height:64px;display:flex;align-items:center;justify-content:center;">${d.s1s ? `<img src="${d.s1s}">` : ''}</div><div style="border-top:1.3px solid #1e293b;padding-top:4px;font-size:10.5pt;font-weight:700;">( ${esc(d.s1n)} )</div></div>
+                        <div><div style="font-size:10.5pt;font-weight:700;color:${tpl.secondary};text-transform:uppercase;">${esc(d.s2t)}</div><div style="height:64px;display:flex;align-items:center;justify-content:center;">${d.s2s ? `<img src="${d.s2s}">` : ''}</div><div style="border-top:1.3px solid #1e293b;padding-top:4px;font-size:10.5pt;font-weight:700;">( ${esc(d.s2n)} )</div></div>
+                        <div><div style="font-size:10.5pt;font-weight:700;color:${tpl.secondary};text-transform:uppercase;">${esc(d.s3t)}</div><div style="height:64px;display:flex;align-items:center;justify-content:center;">${d.s3s ? `<img src="${d.s3s}">` : ''}</div><div style="border-top:1.3px solid #1e293b;padding-top:4px;font-size:10.5pt;font-weight:700;">( ${esc(d.s3n)} )</div></div>
                     </div>
                 </div>
             `;
@@ -578,6 +599,7 @@ $admin = currentAdmin();
             const el = document.getElementById('catLivePreview');
             if (!el) return;
             el.innerHTML = buildMiniPreviewHtml({
+                tplId: cTpl.value,
                 code: 'SDG-PREVIEW-2026', num: '001/PIAGAM/ST/XII/2026',
                 title: cTitle.value, intro: cIntro.value, label: cLabel.value,
                 name: 'CONTOH NAMA GRUP / STT', role: cName.value || '',
@@ -593,6 +615,7 @@ $admin = currentAdmin();
             const el = document.getElementById('editLivePreview');
             if (!el || !editCertCache) return;
             el.innerHTML = buildMiniPreviewHtml({
+                tplId: editCertCache.template_id || 1,
                 code: eCode.value, num: eNum.value,
                 title: editCertCache.title, intro: editCertCache.intro_text, label: editCertCache.recipient_label,
                 name: eName.value, role: eRole.value,
@@ -633,6 +656,8 @@ $admin = currentAdmin();
         }
 
         window.addEventListener('DOMContentLoaded', async () => {
+            cTpl.innerHTML = TEMPLATES.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
+            tplSwatches.innerHTML = TEMPLATES.map(t => `<button type="button" onclick="cTpl.value=${t.id};renderCatPreview()" title="${esc(t.name)}" style="width:32px;height:24px;border-radius:6px;border:2px solid ${t.secondary};background:linear-gradient(135deg,${t.primary} 50%,${t.light} 50%);cursor:pointer;font-size:0.68rem;font-weight:800;color:#fff;text-shadow:0 1px 2px #000;">${t.id}</button>`).join('');
             pads[1] = initPad('sig1'); pads[2] = initPad('sig2'); pads[3] = initPad('sig3');
             ['cName','cTitle','cIntro','cLabel','cActLabel','cPlace','cDate','cEvent','cDesc','cS1N','cS1T','cS2N','cS2T','cS3N','cS3T'].forEach(id => {
                 document.getElementById(id).addEventListener('input', renderCatPreview);

@@ -70,6 +70,7 @@ function initializeSchema(PDO $pdo): void {
         CREATE TABLE IF NOT EXISTS certificate_categories (
             id INT AUTO_INCREMENT PRIMARY KEY,
             name VARCHAR(120) NOT NULL,
+            template_id INT DEFAULT 1,
             organization_id INT NOT NULL DEFAULT 4,
             title VARCHAR(180) NOT NULL DEFAULT 'PIAGAM PENGHARGAAN',
             intro_text VARCHAR(160) DEFAULT 'Diberikan Kepada :',
@@ -157,6 +158,14 @@ function initializeSchema(PDO $pdo): void {
     $colsCat = $pdo->query("SHOW COLUMNS FROM certificates LIKE 'category_id'")->fetchAll();
     if (empty($colsCat)) {
         $pdo->exec("ALTER TABLE certificates ADD COLUMN category_id INT NULL AFTER id");
+    }
+    $colsTplCat = $pdo->query("SHOW COLUMNS FROM certificate_categories LIKE 'template_id'")->fetchAll();
+    if (empty($colsTplCat)) {
+        $pdo->exec("ALTER TABLE certificate_categories ADD COLUMN template_id INT DEFAULT 1 AFTER name");
+    }
+    $colsTplCert = $pdo->query("SHOW COLUMNS FROM certificates LIKE 'template_id'")->fetchAll();
+    if (empty($colsTplCert)) {
+        $pdo->exec("ALTER TABLE certificates ADD COLUMN template_id INT DEFAULT 1 AFTER category_id");
     }
 
     if ((int)$pdo->query("SELECT COUNT(*) FROM organizations")->fetchColumn() === 0) {

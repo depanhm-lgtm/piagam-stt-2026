@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/config/db.php';
+require_once __DIR__ . '/config/templates.php';
 $pdo = getDbConnection();
 
 $id = (int)($_GET['id'] ?? 0);
@@ -60,6 +61,7 @@ $dir = rtrim(str_replace('\\', '/', dirname($_SERVER['PHP_SELF'])), '/');
 $verifyUrl = $scheme . '://' . $verifyHost . $dir . '/verify.php?code=' . urlencode($cert['unique_code']);
 
 $accent = $cert['accent_color'] ?: '#1e3a8a';
+$tpl = getCertificateTemplate((int)($cert['template_id'] ?? 1));
 $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUMEN RESMI') . ' • ' . $cert['unique_code'];
 ?>
 <!DOCTYPE html>
@@ -153,7 +155,7 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
             flex-direction: column;
             justify-content: space-between;
             overflow: hidden;
-            background: radial-gradient(circle at 50% 45%, #ffffff 0%, #fefdf9 75%, #faf6eb 100%);
+            background: <?= $tpl['bg'] ?>;
         }
 
         /* WATERMARK 1: Laurel Wreath + Stars SVG in Center */
@@ -287,7 +289,7 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
             font-size: 48pt;
             font-weight: 400;
             line-height: 1.15;
-            background: linear-gradient(135deg, #1c1917 0%, #854d0e 45%, #ca8a04 75%, #78350f 100%);
+            background: <?= $tpl['title_grad'] ?>;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             margin-bottom: 4px;
@@ -479,43 +481,56 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
         <svg class="svg-border-overlay" viewBox="0 0 1000 700" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
                 <linearGradient id="goldFoil" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#92400e"/>
-                    <stop offset="22%" stop-color="#f59e0b"/>
-                    <stop offset="48%" stop-color="#fef08a"/>
-                    <stop offset="72%" stop-color="#d97706"/>
-                    <stop offset="100%" stop-color="#78350f"/>
+                    <stop offset="0%" stop-color="<?= e($tpl['primary']) ?>"/>
+                    <stop offset="35%" stop-color="<?= e($tpl['light']) ?>"/>
+                    <stop offset="70%" stop-color="<?= e($tpl['primary']) ?>"/>
+                    <stop offset="100%" stop-color="<?= e($tpl['secondary']) ?>"/>
                 </linearGradient>
-                <linearGradient id="royalGold" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#1e3a8a"/>
-                    <stop offset="50%" stop-color="#b45309"/>
-                    <stop offset="100%" stop-color="#1e3a8a"/>
-                </linearGradient>
-                <!-- Unique Interlocking Guilloché & Diamond Security Pattern -->
                 <pattern id="guillochePattern" width="24" height="24" patternUnits="userSpaceOnUse">
                     <rect width="24" height="24" fill="#fffdf7"/>
-                    <path d="M0,12 C6,2 18,22 24,12" fill="none" stroke="url(#goldFoil)" stroke-width="1.6"/>
-                    <path d="M0,12 C6,22 18,2 24,12" fill="none" stroke="#92400e" stroke-width="1.1" opacity="0.75"/>
-                    <path d="M12,0 C2,6 22,18 12,24" fill="none" stroke="url(#goldFoil)" stroke-width="1.3" opacity="0.7"/>
-                    <path d="M12,0 C22,6 2,18 12,24" fill="none" stroke="#1e3a8a" stroke-width="0.8" opacity="0.45"/>
-                    <polygon points="12,7 17,12 12,17 7,12" fill="none" stroke="#d97706" stroke-width="0.9"/>
-                    <circle cx="12" cy="12" r="1.6" fill="#1e3a8a" opacity="0.75"/>
+                    <?php if ($tpl['pattern'] === 'diamond'): ?>
+                        <polygon points="12,2 22,12 12,22 2,12" fill="none" stroke="url(#goldFoil)" stroke-width="1.5"/>
+                        <polygon points="12,6 18,12 12,18 6,12" fill="none" stroke="<?= e($tpl['secondary']) ?>" stroke-width="1"/>
+                        <circle cx="12" cy="12" r="1.8" fill="<?= e($tpl['primary']) ?>"/>
+                    <?php elseif ($tpl['pattern'] === 'geo' || $tpl['pattern'] === 'artdeco'): ?>
+                        <rect x="2" y="2" width="20" height="20" fill="none" stroke="<?= e($tpl['primary']) ?>" stroke-width="1.3"/>
+                        <path d="M2,12 H22 M12,2 V22" stroke="<?= e($tpl['secondary']) ?>" stroke-width="0.9" opacity="0.6"/>
+                        <circle cx="12" cy="12" r="3" fill="none" stroke="<?= e($tpl['primary']) ?>" stroke-width="1.1"/>
+                    <?php elseif ($tpl['pattern'] === 'wave'): ?>
+                        <path d="M0,8 Q6,2 12,8 T24,8" fill="none" stroke="<?= e($tpl['primary']) ?>" stroke-width="1.6"/>
+                        <path d="M0,16 Q6,10 12,16 T24,16" fill="none" stroke="<?= e($tpl['secondary']) ?>" stroke-width="1.2" opacity="0.75"/>
+                    <?php elseif ($tpl['pattern'] === 'floral'): ?>
+                        <circle cx="12" cy="12" r="8" fill="none" stroke="<?= e($tpl['primary']) ?>" stroke-width="1.2"/>
+                        <ellipse cx="12" cy="5" rx="2.5" ry="4" fill="<?= e($tpl['light']) ?>" stroke="<?= e($tpl['primary']) ?>" stroke-width="0.8"/>
+                        <ellipse cx="12" cy="19" rx="2.5" ry="4" fill="<?= e($tpl['light']) ?>" stroke="<?= e($tpl['primary']) ?>" stroke-width="0.8"/>
+                        <circle cx="12" cy="12" r="2" fill="<?= e($tpl['secondary']) ?>"/>
+                    <?php elseif ($tpl['pattern'] === 'double-ornate'): ?>
+                        <rect x="1" y="1" width="22" height="22" fill="none" stroke="<?= e($tpl['primary']) ?>" stroke-width="2"/>
+                        <line x1="0" y1="12" x2="24" y2="12" stroke="<?= e($tpl['secondary']) ?>" stroke-width="1" stroke-dasharray="3 2"/>
+                    <?php else: ?>
+                        <path d="M0,12 C6,2 18,22 24,12" fill="none" stroke="url(#goldFoil)" stroke-width="1.6"/>
+                        <path d="M0,12 C6,22 18,2 24,12" fill="none" stroke="<?= e($tpl['primary']) ?>" stroke-width="1.1" opacity="0.75"/>
+                        <path d="M12,0 C2,6 22,18 12,24" fill="none" stroke="url(#goldFoil)" stroke-width="1.3" opacity="0.7"/>
+                        <polygon points="12,7 17,12 12,17 7,12" fill="none" stroke="<?= e($tpl['secondary']) ?>" stroke-width="0.9"/>
+                        <circle cx="12" cy="12" r="1.6" fill="<?= e($tpl['secondary']) ?>" opacity="0.75"/>
+                    <?php endif; ?>
                 </pattern>
             </defs>
 
             <!-- Outer Luxury Bevel -->
             <rect x="3" y="3" width="994" height="694" fill="none" stroke="url(#goldFoil)" stroke-width="4"/>
-            <!-- Unique Guilloché Security Band (masked as border frame) -->
+            <!-- Unique Security Band -->
             <path d="M5,5 H995 V695 H5 Z M24,24 V676 H976 V24 Z" fill="url(#guillochePattern)" fill-rule="evenodd"/>
             <!-- Precision Inner Double Frame -->
-            <rect x="24" y="24" width="952" height="652" fill="none" stroke="url(#goldFoil)" stroke-width="2.2"/>
-            <rect x="29" y="29" width="942" height="642" fill="none" stroke="#1e3a8a" stroke-width="0.9" opacity="0.65"/>
+            <rect x="24" y="24" width="952" height="652" fill="none" stroke="<?= e($tpl['primary']) ?>" stroke-width="2.2"/>
+            <rect x="29" y="29" width="942" height="642" fill="none" stroke="<?= e($tpl['secondary']) ?>" stroke-width="0.9" opacity="0.7"/>
 
             <!-- Ornate Corner Medallions (4 Corners) -->
             <g id="cornerTL" transform="translate(5,5)">
-                <path d="M0,0 L56,0 C40,6 28,16 24,24 C16,28 6,40 0,56 Z" fill="url(#goldFoil)" stroke="#78350f" stroke-width="1"/>
-                <path d="M6,6 L38,6 C26,12 18,20 12,32 L6,38 Z" fill="#1e3a8a" opacity="0.9"/>
-                <circle cx="16" cy="16" r="5" fill="#fef08a" stroke="#92400e" stroke-width="1"/>
-                <path d="M26,14 Q40,14 48,6 M14,26 Q14,40 6,48" fill="none" stroke="#fef08a" stroke-width="1.3"/>
+                <path d="M0,0 L56,0 C40,6 28,16 24,24 C16,28 6,40 0,56 Z" fill="url(#goldFoil)" stroke="<?= e($tpl['primary']) ?>" stroke-width="1"/>
+                <path d="M6,6 L38,6 C26,12 18,20 12,32 L6,38 Z" fill="<?= e($tpl['secondary']) ?>" opacity="0.9"/>
+                <circle cx="16" cy="16" r="5" fill="<?= e($tpl['light']) ?>" stroke="<?= e($tpl['primary']) ?>" stroke-width="1"/>
+                <path d="M26,14 Q40,14 48,6 M14,26 Q14,40 6,48" fill="none" stroke="<?= e($tpl['light']) ?>" stroke-width="1.3"/>
             </g>
             <use href="#cornerTL" transform="translate(1000,0) scale(-1,1)"/>
             <use href="#cornerTL" transform="translate(0,700) scale(1,-1)"/>
@@ -527,20 +542,18 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
             <svg class="bg-luxury-security" viewBox="0 0 1000 700" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
                 <defs>
                     <pattern id="microDots" width="16" height="16" patternUnits="userSpaceOnUse">
-                        <circle cx="4" cy="4" r="0.85" fill="#b45309" opacity="0.32"/>
-                        <circle cx="12" cy="12" r="0.7" fill="#1e3a8a" opacity="0.24"/>
-                        <line x1="0" y1="8" x2="16" y2="8" stroke="#d4af37" stroke-width="0.25" stroke-dasharray="1 3" opacity="0.35"/>
+                        <circle cx="4" cy="4" r="0.85" fill="<?= e($tpl['primary']) ?>" opacity="0.32"/>
+                        <circle cx="12" cy="12" r="0.7" fill="<?= e($tpl['secondary']) ?>" opacity="0.24"/>
+                        <line x1="0" y1="8" x2="16" y2="8" stroke="<?= e($tpl['primary']) ?>" stroke-width="0.25" stroke-dasharray="1 3" opacity="0.3"/>
                     </pattern>
                 </defs>
                 <rect width="1000" height="700" fill="url(#microDots)"/>
-                <!-- Sweeping Guilloche Security Waves -->
-                <path d="M0,120 Q250,40 500,120 T1000,120" fill="none" stroke="#d4af37" stroke-width="0.9" stroke-dasharray="3 2" opacity="0.4"/>
-                <path d="M0,132 Q250,52 500,132 T1000,132" fill="none" stroke="#1e3a8a" stroke-width="0.6" opacity="0.25"/>
-                <path d="M0,565 Q250,645 500,565 T1000,565" fill="none" stroke="#d4af37" stroke-width="0.9" stroke-dasharray="3 2" opacity="0.4"/>
-                <path d="M0,577 Q250,657 500,577 T1000,577" fill="none" stroke="#1e3a8a" stroke-width="0.6" opacity="0.25"/>
-                <!-- Concentric Luxury Rosette Rings -->
-                <circle cx="500" cy="350" r="215" fill="none" stroke="#d4af37" stroke-width="0.8" stroke-dasharray="2 4" opacity="0.35"/>
-                <circle cx="500" cy="350" r="228" fill="none" stroke="#1e3a8a" stroke-width="0.6" stroke-dasharray="1 5" opacity="0.28"/>
+                <path d="M0,120 Q250,40 500,120 T1000,120" fill="none" stroke="<?= e($tpl['primary']) ?>" stroke-width="0.9" stroke-dasharray="3 2" opacity="0.38"/>
+                <path d="M0,132 Q250,52 500,132 T1000,132" fill="none" stroke="<?= e($tpl['secondary']) ?>" stroke-width="0.6" opacity="0.25"/>
+                <path d="M0,565 Q250,645 500,565 T1000,565" fill="none" stroke="<?= e($tpl['primary']) ?>" stroke-width="0.9" stroke-dasharray="3 2" opacity="0.38"/>
+                <path d="M0,577 Q250,657 500,577 T1000,577" fill="none" stroke="<?= e($tpl['secondary']) ?>" stroke-width="0.6" opacity="0.25"/>
+                <circle cx="500" cy="350" r="215" fill="none" stroke="<?= e($tpl['primary']) ?>" stroke-width="0.8" stroke-dasharray="2 4" opacity="0.32"/>
+                <circle cx="500" cy="350" r="228" fill="none" stroke="<?= e($tpl['secondary']) ?>" stroke-width="0.6" stroke-dasharray="1 5" opacity="0.25"/>
             </svg>
 
             <!-- Watermark 1: Laurel Wreath & Stars -->
