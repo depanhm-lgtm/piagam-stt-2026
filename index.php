@@ -111,6 +111,7 @@ $admin = currentAdmin();
                     <div class="card-title">Daftar Piagam Terkelompok per Kategori</div>
                     <div style="display:flex;gap:8px;flex-wrap:wrap;">
                         <button class="btn btn-primary" onclick="switchTab('quick')">⚡ + Tambah Grup / Juara</button>
+                        <button class="btn btn-emerald" onclick="openNewCategory()">+ Tambah Kategori</button>
                         <button class="btn btn-ghost" onclick="switchTab('categories')">🗂️ Edit Ucapan Kategori</button>
                     </div>
                 </div>
@@ -131,7 +132,10 @@ $admin = currentAdmin();
                 </div>
                 <form onsubmit="submitQuickAdd(event)" class="form-grid">
                     <div class="form-group full">
-                        <label>Pilih Kategori Master Piagam *</label>
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <label>Pilih Kategori Master Piagam *</label>
+                            <button type="button" class="btn btn-emerald" style="padding:5px 11px;font-size:0.78rem;" onclick="openNewCategory()">+ Tambah Kategori Baru</button>
+                        </div>
                         <select id="qCatId" class="select" required onchange="previewSelectedCategory()"></select>
                         <div id="qCatPreview" style="margin-top:8px;padding:12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;font-size:0.84rem;color:#1e3a8a;"></div>
                     </div>
@@ -152,7 +156,7 @@ $admin = currentAdmin();
             <div class="card">
                 <div class="card-header">
                     <div class="card-title" id="catFormTitle">Master Kategori &amp; Ucapan Piagam</div>
-                    <button class="btn btn-ghost" onclick="resetCatForm()">+ Buat Kategori Baru</button>
+                    <button class="btn btn-emerald" onclick="openNewCategory()">+ Tambah Kategori Baru</button>
                 </div>
                 <p style="font-size:0.85rem;color:#475569;margin-bottom:16px;">Mengedit ucapan, acara, judul, atau TTD pada kategori di bawah ini akan <strong>otomatis memperbarui seluruh piagam</strong> di dalam kategori tersebut.</p>
 
@@ -306,6 +310,12 @@ $admin = currentAdmin();
             cName.scrollIntoView({ behavior: 'smooth' });
         }
 
+        function openNewCategory() {
+            switchTab('categories');
+            resetCatForm();
+            catForm.scrollIntoView({ behavior: 'smooth' });
+            setTimeout(() => cName.focus(), 250);
+        }
         function resetCatForm() {
             catForm.reset(); cId.value = ''; catFormTitle.textContent = 'Buat Master Kategori Baru';
             cDate.value = new Date().toISOString().split('T')[0]; cPlace.value = 'Mangguh';
