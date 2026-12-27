@@ -12,7 +12,7 @@ $admin = currentAdmin();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manajemen &amp; Generator Piagam — ST. Satya Dharma Giri</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root { --bg:#f1f5f9; --card:#ffffff; --border:#dbeafe; --text:#0f172a; --muted:#64748b; --blue:#2563eb; --navy:#1e3a8a; }
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -77,26 +77,52 @@ $admin = currentAdmin();
         .sig-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 12px; }
         .sig-canvas { background: #fff; border: 1.5px dashed #94a3b8; border-radius: 10px; width: 100%; height: 220px; cursor: crosshair; touch-action: none; display: block; }
         .sig-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-        .live-preview-wrap { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 14px; padding: 16px; margin-top: 8px; }
+        .live-preview-wrap { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 14px; padding: 16px; margin-top: 8px; overflow: hidden; }
+        .preview-stage { width: 100%; position: relative; margin: 0 auto; overflow: hidden; }
         .live-preview-sheet {
+            width: 1122px;
+            height: 793px;
             background: #ffffff;
-            border: 5px solid #d4af37;
-            outline: 2px solid #1e3a8a;
-            outline-offset: -8px;
-            border-radius: 6px;
-            padding: 22px 26px;
-            text-align: center;
             position: relative;
             overflow: hidden;
-            box-shadow: 0 10px 28px rgba(15,23,42,0.1);
+            padding: 19px;
+            transform-origin: top left;
+            box-shadow: 0 15px 40px rgba(15,23,42,0.16);
+            font-family: 'Montserrat', sans-serif;
+            color: #0f172a;
         }
-        .lp-wm { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 140px; opacity: 0.07; pointer-events: none; }
-        .lp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; position: relative; z-index: 2; }
-        .lp-head img { width: 44px; height: 44px; object-fit: contain; mix-blend-mode: multiply; }
-        .lp-title { font-family: Georgia, serif; font-size: 1.7rem; font-weight: 700; color: #92400e; font-style: italic; position: relative; z-index: 2; }
-        .lp-name { font-size: 1.25rem; font-weight: 800; color: #0f172a; margin: 6px 0; text-transform: uppercase; letter-spacing: 0.04em; position: relative; z-index: 2; }
-        .lp-sigs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; position: relative; z-index: 2; font-size: 0.78rem; }
-        .lp-sigs img { height: 34px; object-fit: contain; mix-blend-mode: multiply; margin: 2px auto; display: block; }
+        .lp-inner {
+            width: 100%;
+            height: 100%;
+            padding: 48px 72px 40px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 45%, #ffffff 0%, #fefdf9 75%, #faf6eb 100%);
+        }
+        .lp-border-svg { position: absolute; inset: 15px; width: calc(100% - 30px); height: calc(100% - 30px); pointer-events: none; z-index: 5; }
+        .lp-bg-sec { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0.42; }
+        .lp-wreath { position: absolute; top: 52%; left: 50%; transform: translate(-50%,-50%); width: 640px; height: 520px; opacity: 0.11; pointer-events: none; z-index: 1; }
+        .lp-wm { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 345px; height: 345px; opacity: 0.085; pointer-events: none; z-index: 1; border-radius: 50%; }
+        .lp-head { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 3; padding: 0 14px; }
+        .lp-head img { width: 96px; height: 96px; object-fit: contain; mix-blend-mode: multiply; }
+        .lp-body { text-align: center; position: relative; z-index: 3; padding: 0 28px; margin-top: -26px; }
+        .lp-title {
+            font-family: 'Great Vibes', cursive;
+            font-size: 56pt;
+            font-weight: 400;
+            line-height: 1.15;
+            background: linear-gradient(135deg, #1c1917 0%, #854d0e 45%, #ca8a04 75%, #78350f 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 2px;
+        }
+        .lp-name { font-family: 'Montserrat', sans-serif; font-size: 32pt; font-weight: 800; color: #0f172a; letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 2px; }
+        .lp-role { display: inline-block; font-size: 10pt; font-weight: 700; color: #92400e; background: rgba(245,158,11,0.1); border: 1px solid rgba(217,119,6,0.35); padding: 3px 14px; border-radius: 999px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+        .lp-sigs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px; padding: 0 52px; margin-bottom: 8px; position: relative; z-index: 3; text-align: center; align-items: end; }
+        .lp-sigs img { max-height: 60px; max-width: 165px; object-fit: contain; mix-blend-mode: multiply; margin: 0 auto; display: block; }
         .toast { position: fixed; bottom: 24px; right: 24px; background: #fff; border: 2px solid #2563eb; color: #0f172a; padding: 14px 18px; border-radius: 12px; box-shadow: 0 15px 40px rgba(15,23,42,0.18); z-index: 100; display: none; font-size: 0.9rem; font-weight: 600; }
     </style>
 </head>
@@ -213,9 +239,11 @@ $admin = currentAdmin();
                     <div class="form-group full"><div class="sig-box"><canvas id="sig3" class="sig-canvas" width="800" height="220"></canvas><div class="sig-tools"><button type="button" class="btn btn-ghost" onclick="pads[3].clear()">Hapus TTD 3</button><label class="btn btn-ghost" style="cursor:pointer;">Upload TTD 3<input type="file" accept="image/*" style="display:none;" onchange="upSig(event,3)"></label></div></div></div>
 
                     <div class="form-group full">
-                        <label>Live Preview Piagam (Otomatis Update Saat Mengedit)</label>
+                        <label>Live Preview Piagam (Tampilan Asli A4 — Otomatis Update Saat Mengedit)</label>
                         <div class="live-preview-wrap">
-                            <div id="catLivePreview" class="live-preview-sheet"></div>
+                            <div class="preview-stage" id="catStage">
+                                <div id="catLivePreview" class="live-preview-sheet"></div>
+                            </div>
                         </div>
                     </div>
 
@@ -246,7 +274,9 @@ $admin = currentAdmin();
                             <a id="eFullPreviewBtn" href="#" target="_blank" class="btn btn-emerald" style="padding:5px 12px;font-size:0.78rem;">🖨️ Buka Preview A4 Penuh</a>
                         </div>
                         <div class="live-preview-wrap">
-                            <div id="editLivePreview" class="live-preview-sheet"></div>
+                            <div class="preview-stage" id="editStage">
+                                <div id="editLivePreview" class="live-preview-sheet"></div>
+                            </div>
                         </div>
                     </div>
                     <div class="form-group full" style="align-items:flex-end;">
@@ -278,6 +308,7 @@ $admin = currentAdmin();
             document.getElementById('panel-' + tab).classList.add('active');
             const idx = tab === 'list' ? 0 : (tab === 'quick' ? 1 : (tab === 'categories' ? 2 : -1));
             if (idx >= 0) document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+            setTimeout(() => { scalePreview('catStage', 'catLivePreview'); scalePreview('editStage', 'editLivePreview'); }, 20);
         }
         function initPad(id) {
             const c = document.getElementById(id), ctx = c.getContext('2d');
@@ -453,26 +484,93 @@ $admin = currentAdmin();
                 </div>`).join('');
         }
 
+        function fmtIndoDate(str) {
+            if (!str) return '';
+            const m = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+            const p = str.split('-');
+            if (p.length !== 3) return str;
+            return `${p[2]} ${m[parseInt(p[1],10)-1] || p[1]} ${p[0]}`;
+        }
+        function titleWords(str) {
+            return String(str || '').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+        }
+        function scalePreview(stageId, sheetId) {
+            const stage = document.getElementById(stageId), sheet = document.getElementById(sheetId);
+            if (!stage || !sheet) return;
+            const w = stage.parentElement.clientWidth - 32;
+            if (w <= 0) return;
+            const s = Math.min(1, w / 1122);
+            sheet.style.transform = `scale(${s})`;
+            stage.style.height = Math.round(793 * s) + 'px';
+        }
         function buildMiniPreviewHtml(d) {
             return `
-                <img class="lp-wm" src="assets/logo-satya-dharma-giri.jpeg" alt="">
-                <div class="lp-head">
-                    <img src="assets/logo-satya-dharma-giri.jpeg" alt="Logo">
-                    <div style="font-size:0.7rem;color:#475569;font-family:monospace;">QR KEASLIAN<br><strong>${esc(d.code)}</strong></div>
-                </div>
-                <div class="lp-title">${esc(d.title || 'Piagam Penghargaan')}</div>
-                <div style="font-size:0.75rem;color:#475569;margin-bottom:6px;">Nomor Piagam : <strong>${esc(d.num)}</strong></div>
-                <div style="font-size:0.8rem;color:#475569;">${esc(d.intro)}</div>
-                <div class="lp-name"><span style="font-weight:600;color:#475569;font-size:0.95rem;">${esc(d.label)}</span> ${esc(d.name)}</div>
-                ${d.role ? `<div><span class="badge badge-blue">${esc(d.role)}</span></div>` : ''}
-                <div style="font-size:0.78rem;color:#475569;margin-top:6px;">${esc(d.actLabel)}</div>
-                <div style="font-size:0.9rem;font-weight:800;color:#0f172a;margin:3px 0;white-space:pre-line;">${esc(d.event)}</div>
-                <div style="font-size:0.78rem;color:#334155;font-style:italic;max-width:540px;margin:4px auto;">${esc(d.desc)}</div>
-                <div style="font-size:0.8rem;font-weight:700;color:#1e3a8a;margin-top:6px;">${esc(d.place)}, ${esc(d.date)}</div>
-                <div class="lp-sigs">
-                    <div><strong>${esc(d.s1t)}</strong>${d.s1s ? `<img src="${d.s1s}">` : '<div style="height:34px;"></div>'}<div style="border-top:1px solid #334155;padding-top:2px;">( ${esc(d.s1n)} )</div></div>
-                    <div><strong>${esc(d.s2t)}</strong>${d.s2s ? `<img src="${d.s2s}">` : '<div style="height:34px;"></div>'}<div style="border-top:1px solid #334155;padding-top:2px;">( ${esc(d.s2n)} )</div></div>
-                    <div><strong>${esc(d.s3t)}</strong>${d.s3s ? `<img src="${d.s3s}">` : '<div style="height:34px;"></div>'}<div style="border-top:1px solid #334155;padding-top:2px;">( ${esc(d.s3n)} )</div></div>
+                <svg class="lp-border-svg" viewBox="0 0 1000 700" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="goldFoilP" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#92400e"/><stop offset="22%" stop-color="#f59e0b"/>
+                            <stop offset="48%" stop-color="#fef08a"/><stop offset="72%" stop-color="#d97706"/><stop offset="100%" stop-color="#78350f"/>
+                        </linearGradient>
+                        <pattern id="guillocheP" width="24" height="24" patternUnits="userSpaceOnUse">
+                            <rect width="24" height="24" fill="#fffdf7"/>
+                            <path d="M0,12 C6,2 18,22 24,12" fill="none" stroke="url(#goldFoilP)" stroke-width="1.6"/>
+                            <path d="M0,12 C6,22 18,2 24,12" fill="none" stroke="#92400e" stroke-width="1.1" opacity="0.75"/>
+                            <path d="M12,0 C2,6 22,18 12,24" fill="none" stroke="url(#goldFoilP)" stroke-width="1.3" opacity="0.7"/>
+                            <polygon points="12,7 17,12 12,17 7,12" fill="none" stroke="#d97706" stroke-width="0.9"/>
+                            <circle cx="12" cy="12" r="1.6" fill="#1e3a8a" opacity="0.75"/>
+                        </pattern>
+                    </defs>
+                    <rect x="3" y="3" width="994" height="694" fill="none" stroke="url(#goldFoilP)" stroke-width="4"/>
+                    <path d="M5,5 H995 V695 H5 Z M24,24 V676 H976 V24 Z" fill="url(#guillocheP)" fill-rule="evenodd"/>
+                    <rect x="24" y="24" width="952" height="652" fill="none" stroke="url(#goldFoilP)" stroke-width="2.2"/>
+                    <rect x="29" y="29" width="942" height="642" fill="none" stroke="#1e3a8a" stroke-width="0.9" opacity="0.65"/>
+                    <g id="cTLP" transform="translate(5,5)">
+                        <path d="M0,0 L56,0 C40,6 28,16 24,24 C16,28 6,40 0,56 Z" fill="url(#goldFoilP)" stroke="#78350f" stroke-width="1"/>
+                        <path d="M6,6 L38,6 C26,12 18,20 12,32 L6,38 Z" fill="#1e3a8a" opacity="0.9"/>
+                        <circle cx="16" cy="16" r="5" fill="#fef08a" stroke="#92400e" stroke-width="1"/>
+                    </g>
+                    <use href="#cTLP" transform="translate(1000,0) scale(-1,1)"/>
+                    <use href="#cTLP" transform="translate(0,700) scale(1,-1)"/>
+                    <use href="#cTLP" transform="translate(1000,700) scale(-1,-1)"/>
+                </svg>
+                <div class="lp-inner">
+                    <svg class="lp-bg-sec" viewBox="0 0 1000 700" preserveAspectRatio="none">
+                        <defs><pattern id="mDotsP" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="0.85" fill="#b45309" opacity="0.32"/><circle cx="12" cy="12" r="0.7" fill="#1e3a8a" opacity="0.24"/></pattern></defs>
+                        <rect width="1000" height="700" fill="url(#mDotsP)"/>
+                        <path d="M0,120 Q250,40 500,120 T1000,120" fill="none" stroke="#d4af37" stroke-width="0.9" stroke-dasharray="3 2" opacity="0.4"/>
+                        <path d="M0,565 Q250,645 500,565 T1000,565" fill="none" stroke="#d4af37" stroke-width="0.9" stroke-dasharray="3 2" opacity="0.4"/>
+                        <circle cx="500" cy="350" r="215" fill="none" stroke="#d4af37" stroke-width="0.8" stroke-dasharray="2 4" opacity="0.35"/>
+                    </svg>
+                    <svg class="lp-wreath" viewBox="0 0 600 450" fill="none">
+                        <path d="M165 360 C110 310, 95 210, 145 110" stroke="#64748b" stroke-width="4"/><path d="M435 360 C490 310, 505 210, 455 110" stroke="#64748b" stroke-width="4"/>
+                        <g fill="#64748b"><ellipse cx="118" cy="300" rx="18" ry="8" transform="rotate(-25 118 300)"/><ellipse cx="103" cy="220" rx="18" ry="8"/><ellipse cx="122" cy="142" rx="18" ry="8" transform="rotate(30 122 142)"/><ellipse cx="482" cy="300" rx="18" ry="8" transform="rotate(25 482 300)"/><ellipse cx="497" cy="220" rx="18" ry="8"/><ellipse cx="478" cy="142" rx="18" ry="8" transform="rotate(-30 478 142)"/></g>
+                        <polygon points="300,378 306,392 321,392 309,401 313,416 300,407 287,416 291,401 279,392 294,392" fill="#64748b"/>
+                    </svg>
+                    <img class="lp-wm" src="assets/logo-satya-dharma-giri.jpeg" alt="">
+                    <div class="lp-head">
+                        <img src="assets/logo-satya-dharma-giri.jpeg" alt="Logo">
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <div style="text-align:right;font-size:6.8pt;font-weight:700;color:#475569;line-height:1.35;">SCAN KEASLIAN<br><span style="font-family:monospace;color:#1e3a8a;">${esc(d.code)}</span></div>
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(location.origin + '/verify.php?code=' + d.code)}" style="width:62px;height:62px;mix-blend-mode:normal;" alt="QR">
+                        </div>
+                    </div>
+                    <div class="lp-body">
+                        <div class="lp-title">${esc(titleWords(d.title || 'Piagam Penghargaan'))}</div>
+                        <div style="font-size:11pt;font-weight:600;color:#475569;letter-spacing:0.04em;margin-bottom:8px;">Nomor Piagam : <strong style="color:#0f172a;">${esc(d.num)}</strong></div>
+                        <div style="font-size:12pt;font-weight:500;color:#475569;margin-bottom:4px;">${esc(d.intro)}</div>
+                        <div class="lp-name"><span style="font-weight:600;color:#475569;font-size:21pt;letter-spacing:0.04em;">${esc(d.label)}</span> ${esc(d.name)}</div>
+                        <div style="width:490px;height:2px;margin:5px auto 8px;background:linear-gradient(90deg,transparent,#d4af37,#1e3a8a,#d4af37,transparent);"></div>
+                        ${d.role ? `<div><span class="lp-role">${esc(d.role)}</span></div>` : ''}
+                        <div style="font-size:11pt;color:#475569;font-weight:600;margin-bottom:4px;">${esc(d.actLabel)}</div>
+                        <div style="font-size:15.5pt;font-weight:800;line-height:1.35;margin-bottom:6px;color:#0f172a;white-space:pre-line;">${esc(d.event)}</div>
+                        <div style="font-size:11pt;line-height:1.5;color:#334155;font-style:italic;max-width:775px;margin:0 auto 8px;">${esc(d.desc)}</div>
+                        <div style="font-size:11.5pt;font-weight:700;color:#1e3a8a;">${esc(d.place)}, ${esc(fmtIndoDate(d.date))}</div>
+                    </div>
+                    <div class="lp-sigs">
+                        <div><div style="font-size:10.5pt;font-weight:700;color:#1e3a8a;text-transform:uppercase;">${esc(d.s1t)}</div><div style="height:64px;display:flex;align-items:center;justify-content:center;">${d.s1s ? `<img src="${d.s1s}">` : ''}</div><div style="border-top:1.3px solid #1e293b;padding-top:4px;font-size:10.5pt;font-weight:700;">( ${esc(d.s1n)} )</div></div>
+                        <div><div style="font-size:10.5pt;font-weight:700;color:#1e3a8a;text-transform:uppercase;">${esc(d.s2t)}</div><div style="height:64px;display:flex;align-items:center;justify-content:center;">${d.s2s ? `<img src="${d.s2s}">` : ''}</div><div style="border-top:1.3px solid #1e293b;padding-top:4px;font-size:10.5pt;font-weight:700;">( ${esc(d.s2n)} )</div></div>
+                        <div><div style="font-size:10.5pt;font-weight:700;color:#1e3a8a;text-transform:uppercase;">${esc(d.s3t)}</div><div style="height:64px;display:flex;align-items:center;justify-content:center;">${d.s3s ? `<img src="${d.s3s}">` : ''}</div><div style="border-top:1.3px solid #1e293b;padding-top:4px;font-size:10.5pt;font-weight:700;">( ${esc(d.s3n)} )</div></div>
+                    </div>
                 </div>
             `;
         }
@@ -489,6 +587,7 @@ $admin = currentAdmin();
                 s2t: cS2T.value, s2n: cS2N.value, s2s: pads[2] ? pads[2].get() : null,
                 s3t: cS3T.value, s3n: cS3N.value, s3s: pads[3] ? pads[3].get() : null,
             });
+            scalePreview('catStage', 'catLivePreview');
         }
         function renderEditPreview() {
             const el = document.getElementById('editLivePreview');
@@ -503,6 +602,7 @@ $admin = currentAdmin();
                 s2t: editCertCache.signer2_title, s2n: editCertCache.signer2_name, s2s: editCertCache.signer2_signature,
                 s3t: editCertCache.signer3_title, s3n: editCertCache.signer3_name, s3s: editCertCache.signer3_signature,
             });
+            scalePreview('editStage', 'editLivePreview');
         }
 
         async function openEditRecipient(id) {
@@ -540,6 +640,7 @@ $admin = currentAdmin();
             ['eNum','eName','eRole'].forEach(id => {
                 document.getElementById(id).addEventListener('input', renderEditPreview);
             });
+            window.addEventListener('resize', () => { scalePreview('catStage', 'catLivePreview'); scalePreview('editStage', 'editLivePreview'); });
             await loadOrgs(); resetCatForm(); renderCatPreview(); await loadCategories(); await loadCertificates();
         });
     </script>
