@@ -497,7 +497,8 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
         @media print {
             body { background: none; padding: 0; }
             .toolbar { display: none !important; }
-            .sheet { box-shadow: none; margin: 0; }
+            .sheet { width: 297mm; height: 210mm; padding: 6mm; box-shadow: none; margin: 0; }
+            .svg-border-overlay { top: 5mm; left: 5mm; width: 287mm; height: 200mm; }
         }
     </style>
 </head>
@@ -744,7 +745,7 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
                     btn.innerHTML = '⏳ Membuat JPG...';
                     const s = sheets[0];
                     s.style.boxShadow = 'none';
-                    const canvas = await html2canvas(s, { scale: 2, width: s.offsetWidth, height: s.offsetHeight, scrollX: 0, scrollY: 0, useCORS: true, logging: false });
+                    const canvas = await html2canvas(s, { scale: 2.5, width: 1122, height: 794, scrollX: 0, scrollY: 0, useCORS: true, logging: false });
                     s.style.boxShadow = '0 25px 60px rgba(15, 23, 42, 0.22)';
                     const a = document.createElement('a');
                     a.href = canvas.toDataURL('image/jpeg', 0.96);
@@ -756,7 +757,7 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
                         btn.innerHTML = `⏳ Membuat JPG (${i + 1}/${sheets.length})...`;
                         const s = sheets[i];
                         s.style.boxShadow = 'none';
-                        const canvas = await html2canvas(s, { scale: 2, width: s.offsetWidth, height: s.offsetHeight, scrollX: 0, scrollY: 0, useCORS: true, logging: false });
+                        const canvas = await html2canvas(s, { scale: 2.5, width: 1122, height: 794, scrollX: 0, scrollY: 0, useCORS: true, logging: false });
                         s.style.boxShadow = '0 25px 60px rgba(15, 23, 42, 0.22)';
                         const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
                         const base64 = dataUrl.split(',')[1];
