@@ -97,6 +97,7 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         @page {
             size: A4 landscape;
@@ -501,14 +502,16 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
             <span style="color:#64748b;font-size:0.85rem;"><?= $isBatch ? 'Pilih "Save as PDF" pada dialog cetak untuk menyimpan semua sekaligus' : e($cert['unique_code']) ?></span>
         </div>
         <div class="toolbar-actions">
-            <button class="btn btn-blue" onclick="window.print()">📥 <?= $isBatch ? 'Download Semua / Cetak PDF (' . count($certs) . ')' : 'Cetak / Simpan PDF (A4)' ?></button>
+            <button id="btnDownloadPdf" class="btn btn-green" onclick="downloadPdf()">📥 <?= $isBatch ? 'Download Semua PDF (' . count($certs) . ')' : 'Download PDF' ?></button>
+            <button class="btn btn-blue" onclick="window.print()">🖨️ Cetak</button>
             <?php if (!$isBatch): ?>
-                <a class="btn btn-green" href="verify.php?code=<?= urlencode($cert['unique_code']) ?>" target="_blank">🔍 Uji Scan Verifikasi</a>
+                <a class="btn btn-light" href="verify.php?code=<?= urlencode($cert['unique_code']) ?>" target="_blank">🔍 Uji Scan Verifikasi</a>
             <?php endif; ?>
             <a class="btn btn-light" href="index.php">← Kembali ke Dashboard</a>
         </div>
     </div>
 
+    <div id="sheetsWrapper">
     <?php
     $qrItems = [];
     foreach ($certs as $idx => $cert):
@@ -660,6 +663,7 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
         </div>
     </div>
     <?php endforeach; ?>
+    </div>
 
     <script>
         (function() {
@@ -685,6 +689,41 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
                 }
             });
         })();
+
+        async function downloadPdf() {
+            const btn = document.getElementById('btnDownloadPdf');
+            const wrapper = document.getElementById('sheetsWrapper');
+            if (!wrapper || typeof html2pdf === 'undefined') {
+                window.print();
+                return;
+            }
+            const origText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '⏳ Menyiapkan PDF...';
+
+            const sheets = wrapper.querySelectorAll('.sheet');
+            sheets.forEach(s => { s.style.marginBottom = '0'; s.style.boxShadow = 'none'; });
+
+            const filename = <?= json_encode($isBatch ? 'Semua-Piagam-STT-2026.pdf' : ('Piagam-' . preg_replace('/[^A-Za-z0-9_-]/', '-', $cert['recipient_name']) . '.pdf')) ?>;
+            try {
+                await html2pdf().set({
+                    margin: 0,
+                    filename: filename,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2, useCORS: true, logging: false },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
+                    pagebreak: { mode: ['css', 'legacy'] }
+                }).from(wrapper).save();
+            } finally {
+                sheets.forEach(s => { s.style.marginBottom = '24px'; s.style.boxShadow = '0 25px 60px rgba(15, 23, 42, 0.22)'; });
+                btn.disabled = false;
+                btn.innerHTML = origText;
+            }
+        }
+
+        if (new URLSearchParams(location.search).get('autodownload') === '1') {
+            window.addEventListener('load', () => setTimeout(downloadPdf, 800));
+        }
     </script>
 </body>
 </html>
