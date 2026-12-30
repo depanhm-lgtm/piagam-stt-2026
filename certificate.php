@@ -5,8 +5,29 @@ $pdo = getDbConnection();
 
 $id = (int)($_GET['id'] ?? 0);
 $code = trim($_GET['code'] ?? '');
+$all = (int)($_GET['all'] ?? 0);
+$categoryId = (int)($_GET['category_id'] ?? 0);
 
-if ($id > 0) {
+if ($all === 1) {
+    $stmt = $pdo->query("
+        SELECT c.*, o.name AS organization_name, o.code AS organization_code, o.region AS organization_region, o.accent_color
+        FROM certificates c
+        JOIN organizations o ON o.id = c.organization_id
+        WHERE c.status = 'VALID'
+        ORDER BY COALESCE(c.category_id, 999) ASC, c.id ASC
+    ");
+    $certs = $stmt->fetchAll();
+} elseif ($categoryId > 0) {
+    $stmt = $pdo->prepare("
+        SELECT c.*, o.name AS organization_name, o.code AS organization_code, o.region AS organization_region, o.accent_color
+        FROM certificates c
+        JOIN organizations o ON o.id = c.organization_id
+        WHERE c.category_id = ? AND c.status = 'VALID'
+        ORDER BY c.id ASC
+    ");
+    $stmt->execute([$categoryId]);
+    $certs = $stmt->fetchAll();
+} elseif ($id > 0) {
     $stmt = $pdo->prepare("
         SELECT c.*, o.name AS organization_name, o.code AS organization_code, o.region AS organization_region, o.accent_color
         FROM certificates c
@@ -14,6 +35,7 @@ if ($id > 0) {
         WHERE c.id = ?
     ");
     $stmt->execute([$id]);
+    $certs = $stmt->fetchAll();
 } elseif ($code !== '') {
     $stmt = $pdo->prepare("
         SELECT c.*, o.name AS organization_name, o.code AS organization_code, o.region AS organization_region, o.accent_color
@@ -23,20 +45,22 @@ if ($id > 0) {
         LIMIT 1
     ");
     $stmt->execute([$code, $code]);
+    $certs = $stmt->fetchAll();
 } else {
-    // Default to first available certificate if opened directly
     $stmt = $pdo->query("
         SELECT c.*, o.name AS organization_name, o.code AS organization_code, o.region AS organization_region, o.accent_color
         FROM certificates c
         JOIN organizations o ON o.id = c.organization_id
         ORDER BY c.id ASC LIMIT 1
     ");
+    $certs = $stmt->fetchAll();
 }
 
-$cert = $stmt->fetch();
-if (!$cert) {
+if (empty($certs)) {
     die('Piagam tidak ditemukan di database.');
 }
+$cert = $certs[0];
+$isBatch = count($certs) > 1;
 
 function e(?string $str): string {
     return htmlspecialchars((string)$str, ENT_QUOTES, 'UTF-8');
@@ -134,6 +158,13 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
             box-shadow: 0 25px 60px rgba(15, 23, 42, 0.22);
             padding: 5mm;
             color: #0f172a;
+            margin-bottom: 24px;
+            page-break-after: always;
+            break-after: page;
+        }
+        .sheet:last-of-type {
+            page-break-after: auto;
+            break-after: auto;
         }
 
         /* True SVG Gold Braided Rope Frame */
@@ -466,63 +497,72 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
 <body>
     <div class="toolbar">
         <div>
-            <strong style="color:#1e3a8a;">Preview Piagam A4 Landscape</strong> •
-            <span style="color:#64748b;font-size:0.85rem;font-family:monospace;"><?= e($cert['unique_code']) ?></span>
+            <strong style="color:#1e3a8a;"><?= $isBatch ? 'Download / Cetak Semua Piagam (' . count($certs) . ' Lembar A4)' : 'Preview Piagam A4 Landscape' ?></strong> •
+            <span style="color:#64748b;font-size:0.85rem;"><?= $isBatch ? 'Pilih "Save as PDF" pada dialog cetak untuk menyimpan semua sekaligus' : e($cert['unique_code']) ?></span>
         </div>
         <div class="toolbar-actions">
-            <button class="btn btn-blue" onclick="window.print()">🖨️ Cetak / Simpan PDF (A4)</button>
-            <a class="btn btn-green" href="verify.php?code=<?= urlencode($cert['unique_code']) ?>" target="_blank">🔍 Uji Scan Verifikasi</a>
+            <button class="btn btn-blue" onclick="window.print()">📥 <?= $isBatch ? 'Download Semua / Cetak PDF (' . count($certs) . ')' : 'Cetak / Simpan PDF (A4)' ?></button>
+            <?php if (!$isBatch): ?>
+                <a class="btn btn-green" href="verify.php?code=<?= urlencode($cert['unique_code']) ?>" target="_blank">🔍 Uji Scan Verifikasi</a>
+            <?php endif; ?>
             <a class="btn btn-light" href="index.php">← Kembali ke Dashboard</a>
         </div>
     </div>
 
+    <?php
+    $qrItems = [];
+    foreach ($certs as $idx => $cert):
+        $tpl = getCertificateTemplate((int)($cert['template_id'] ?? 1));
+        $certVerifyUrl = $scheme . '://' . $verifyHost . $dir . '/verify.php?code=' . urlencode($cert['unique_code']);
+        $qrId = 'qrcode_' . $idx;
+        $qrItems[] = ['id' => $qrId, 'url' => $certVerifyUrl];
+        $gId = 'goldFoil_' . $idx;
+        $pId = 'guilloche_' . $idx;
+        $cId = 'cornerTL_' . $idx;
+        $mId = 'microDots_' . $idx;
+    ?>
     <div class="sheet">
         <!-- SVG Luxury Guilloché & Ornate Filigree Border -->
         <svg class="svg-border-overlay" viewBox="0 0 1000 700" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
-                <linearGradient id="goldFoil" x1="0%" y1="0%" x2="100%" y2="100%">
+                <linearGradient id="<?= $gId ?>" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stop-color="<?= e($tpl['primary']) ?>"/>
                     <stop offset="35%" stop-color="<?= e($tpl['light']) ?>"/>
                     <stop offset="70%" stop-color="<?= e($tpl['primary']) ?>"/>
                     <stop offset="100%" stop-color="<?= e($tpl['secondary']) ?>"/>
                 </linearGradient>
-                <pattern id="guillochePattern" width="24" height="24" patternUnits="userSpaceOnUse">
+                <pattern id="<?= $pId ?>" width="24" height="24" patternUnits="userSpaceOnUse">
                     <rect width="24" height="24" fill="#fffdf7"/>
-                    <?= getTemplatePatternSvg($tpl, 'goldFoil') ?>
+                    <?= getTemplatePatternSvg($tpl, $gId) ?>
                 </pattern>
             </defs>
 
-            <!-- Outer Luxury Bevel -->
-            <rect x="3" y="3" width="994" height="694" fill="none" stroke="url(#goldFoil)" stroke-width="4"/>
-            <!-- Unique Security Band -->
-            <path d="M5,5 H995 V695 H5 Z M24,24 V676 H976 V24 Z" fill="url(#guillochePattern)" fill-rule="evenodd"/>
-            <!-- Precision Inner Double Frame -->
+            <rect x="3" y="3" width="994" height="694" fill="none" stroke="url(#<?= $gId ?>)" stroke-width="4"/>
+            <path d="M5,5 H995 V695 H5 Z M24,24 V676 H976 V24 Z" fill="url(#<?= $pId ?>)" fill-rule="evenodd"/>
             <rect x="24" y="24" width="952" height="652" fill="none" stroke="<?= e($tpl['primary']) ?>" stroke-width="2.2"/>
             <rect x="29" y="29" width="942" height="642" fill="none" stroke="<?= e($tpl['secondary']) ?>" stroke-width="0.9" opacity="0.7"/>
 
-            <!-- Ornate Corner Medallions (4 Corners) -->
-            <g id="cornerTL" transform="translate(5,5)">
-                <path d="M0,0 L56,0 C40,6 28,16 24,24 C16,28 6,40 0,56 Z" fill="url(#goldFoil)" stroke="<?= e($tpl['primary']) ?>" stroke-width="1"/>
+            <g id="<?= $cId ?>" transform="translate(5,5)">
+                <path d="M0,0 L56,0 C40,6 28,16 24,24 C16,28 6,40 0,56 Z" fill="url(#<?= $gId ?>)" stroke="<?= e($tpl['primary']) ?>" stroke-width="1"/>
                 <path d="M6,6 L38,6 C26,12 18,20 12,32 L6,38 Z" fill="<?= e($tpl['secondary']) ?>" opacity="0.9"/>
                 <circle cx="16" cy="16" r="5" fill="<?= e($tpl['light']) ?>" stroke="<?= e($tpl['primary']) ?>" stroke-width="1"/>
                 <path d="M26,14 Q40,14 48,6 M14,26 Q14,40 6,48" fill="none" stroke="<?= e($tpl['light']) ?>" stroke-width="1.3"/>
             </g>
-            <use href="#cornerTL" transform="translate(1000,0) scale(-1,1)"/>
-            <use href="#cornerTL" transform="translate(0,700) scale(1,-1)"/>
-            <use href="#cornerTL" transform="translate(1000,700) scale(-1,-1)"/>
+            <use href="#<?= $cId ?>" transform="translate(1000,0) scale(-1,1)"/>
+            <use href="#<?= $cId ?>" transform="translate(0,700) scale(1,-1)"/>
+            <use href="#<?= $cId ?>" transform="translate(1000,700) scale(-1,-1)"/>
         </svg>
 
-        <div class="inner-frame">
-            <!-- Watermark 0: Luxury Sovereign Banknote Lines & Micro-Dots -->
+        <div class="inner-frame" style="background:<?= $tpl['bg'] ?>;">
             <svg class="bg-luxury-security" viewBox="0 0 1000 700" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
                 <defs>
-                    <pattern id="microDots" width="16" height="16" patternUnits="userSpaceOnUse">
+                    <pattern id="<?= $mId ?>" width="16" height="16" patternUnits="userSpaceOnUse">
                         <circle cx="4" cy="4" r="0.85" fill="<?= e($tpl['primary']) ?>" opacity="0.32"/>
                         <circle cx="12" cy="12" r="0.7" fill="<?= e($tpl['secondary']) ?>" opacity="0.24"/>
                         <line x1="0" y1="8" x2="16" y2="8" stroke="<?= e($tpl['primary']) ?>" stroke-width="0.25" stroke-dasharray="1 3" opacity="0.3"/>
                     </pattern>
                 </defs>
-                <rect width="1000" height="700" fill="url(#microDots)"/>
+                <rect width="1000" height="700" fill="url(#<?= $mId ?>)"/>
                 <path d="M0,120 Q250,40 500,120 T1000,120" fill="none" stroke="<?= e($tpl['primary']) ?>" stroke-width="0.9" stroke-dasharray="3 2" opacity="0.38"/>
                 <path d="M0,132 Q250,52 500,132 T1000,132" fill="none" stroke="<?= e($tpl['secondary']) ?>" stroke-width="0.6" opacity="0.25"/>
                 <path d="M0,565 Q250,645 500,565 T1000,565" fill="none" stroke="<?= e($tpl['primary']) ?>" stroke-width="0.9" stroke-dasharray="3 2" opacity="0.38"/>
@@ -531,7 +571,6 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
                 <circle cx="500" cy="350" r="228" fill="none" stroke="<?= e($tpl['secondary']) ?>" stroke-width="0.6" stroke-dasharray="1 5" opacity="0.25"/>
             </svg>
 
-            <!-- Watermark 1: Laurel Wreath & Stars -->
             <svg class="watermark-wreath" viewBox="0 0 600 450" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M165 360 C110 310, 95 210, 145 110" stroke="#64748b" stroke-width="4" fill="none"/>
                 <g fill="#64748b">
@@ -558,35 +597,30 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
                 <polygon points="355,375 359,385 370,385 361,391 364,401 355,395 346,401 349,391 340,385 351,385" fill="#64748b"/>
             </svg>
 
-            <!-- Watermark 2: Logo Satya Dharma Giri -->
             <img class="watermark-logo" src="assets/logo-satya-dharma-giri.jpeg" alt="Watermark Logo">
 
             <?php if ($cert['status'] === 'REVOKED'): ?>
                 <div class="revoked-stamp">TIDAK BERLAKU / DICABUT</div>
             <?php endif; ?>
 
-            <!-- Header -->
             <div class="cert-header">
                 <div class="header-left">
                     <img class="header-logo" src="assets/logo-satya-dharma-giri.jpeg" alt="ST. Satya Dharma Giri">
                 </div>
-
                 <div class="header-right">
                     <div style="text-align:right;font-size:6.8pt;font-weight:700;color:#475569;line-height:1.35;">
                         SCAN KEASLIAN<br>
-                        <span style="font-family:monospace;color:#1e3a8a;"><?= e($cert['unique_code']) ?></span>
+                        <span style="font-family:monospace;color:<?= e($tpl['secondary']) ?>;"><?= e($cert['unique_code']) ?></span>
                     </div>
                     <div class="qr-box">
-                        <div id="qrcode"></div>
+                        <div id="<?= $qrId ?>" class="qrcode-el"></div>
                     </div>
                 </div>
             </div>
 
-            <!-- Body -->
             <div class="cert-body" style="padding:0 8mm;margin-top:-7mm;">
-                <div class="script-title" style="font-size:56pt;margin-bottom:2px;"><?= e(ucwords(strtolower($cert['title']))) ?></div>
+                <div class="script-title" style="font-size:56pt;margin-bottom:2px;background:<?= $tpl['title_grad'] ?>;-webkit-background-clip:text;-webkit-text-fill-color:transparent;"><?= e(ucwords(strtolower($cert['title']))) ?></div>
                 <div style="font-size:11pt;font-weight:600;color:#475569;letter-spacing:0.04em;margin-bottom:8px;">Nomor Piagam : <strong style="color:#0f172a;"><?= e($cert['certificate_number']) ?></strong></div>
-
                 <div class="subtitle" style="font-size:12pt;margin-bottom:4px;"><?= e($cert['intro_text'] ?: 'Diberikan Kepada :') ?></div>
                 <div class="recipient-name" style="font-size:32pt;margin-bottom:2px;">
                     <?php if (!empty($cert['recipient_label'])): ?>
@@ -594,77 +628,62 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
                     <?php endif; ?>
                     <?= e($cert['recipient_name']) ?>
                 </div>
-                <div style="width:130mm;height:2px;margin:5px auto 8px;background:linear-gradient(90deg,transparent,#d4af37,#1e3a8a,#d4af37,transparent);"></div>
+                <div style="width:130mm;height:2px;margin:5px auto 8px;background:linear-gradient(90deg,transparent,<?= e($tpl['primary']) ?>,<?= e($tpl['secondary']) ?>,<?= e($tpl['primary']) ?>,transparent);"></div>
                 <?php if (!empty($cert['recipient_role'])): ?>
-                    <div><span class="recipient-role"><?= e($cert['recipient_role']) ?></span></div>
+                    <div><span class="recipient-role" style="color:<?= e($tpl['primary']) ?>;border-color:<?= e($tpl['primary']) ?>;"><?= e($cert['recipient_role']) ?></span></div>
                 <?php endif; ?>
-
                 <div style="font-size:11pt;color:#475569;font-weight:600;margin-bottom:4px;"><?= e($cert['activity_label'] ?: 'Atas partisipasinya dalam :') ?></div>
                 <div class="event-name" style="font-size:15.5pt;line-height:1.35;margin-bottom:6px;color:#0f172a;"><?= nl2br(e($cert['event_name'])) ?></div>
                 <div class="description" style="font-style:italic;font-size:11pt;line-height:1.5;max-width:205mm;margin-bottom:8px;"><?= nl2br(e($cert['description'])) ?></div>
-                <div class="issue-date-line" style="font-size:11.5pt;font-weight:700;color:#1e3a8a;"><?= e($cert['issue_place']) ?>, <?= e(formatIndoDate($cert['issue_date'])) ?></div>
+                <div class="issue-date-line" style="font-size:11.5pt;font-weight:700;color:<?= e($tpl['secondary']) ?>;"><?= e($cert['issue_place']) ?>, <?= e(formatIndoDate($cert['issue_date'])) ?></div>
             </div>
 
-            <!-- Footer: 3 Signatures (Mekel | STT | Panitia) -->
             <div class="cert-footer" style="padding: 0 14mm; margin-bottom: 2mm;">
                 <div class="signatures-3" style="gap: 16mm;">
-                    <!-- Signer 1 (Mekel) -->
                     <div class="sig-col">
-                        <div class="sig-top-title"><?= e($cert['signer1_title'] ?: 'Mekel') ?></div>
-                        <div class="sig-image-wrap">
-                            <?php if (!empty($cert['signer1_signature'])): ?>
-                                <img src="<?= e($cert['signer1_signature']) ?>" alt="TTD 1">
-                            <?php endif; ?>
-                        </div>
+                        <div class="sig-top-title" style="color:<?= e($tpl['secondary']) ?>;"><?= e($cert['signer1_title'] ?: 'Mekel') ?></div>
+                        <div class="sig-image-wrap"><?php if (!empty($cert['signer1_signature'])): ?><img src="<?= e($cert['signer1_signature']) ?>" alt="TTD 1"><?php endif; ?></div>
                         <div class="sig-line">( <?= e($cert['signer1_name']) ?> )</div>
                     </div>
-
-                    <!-- Signer 2 (STT) -->
                     <div class="sig-col">
-                        <div class="sig-top-title"><?= e($cert['signer2_title'] ?: 'STT') ?></div>
-                        <div class="sig-image-wrap">
-                            <?php if (!empty($cert['signer2_signature'])): ?>
-                                <img src="<?= e($cert['signer2_signature']) ?>" alt="TTD 2">
-                            <?php endif; ?>
-                        </div>
+                        <div class="sig-top-title" style="color:<?= e($tpl['secondary']) ?>;"><?= e($cert['signer2_title'] ?: 'STT') ?></div>
+                        <div class="sig-image-wrap"><?php if (!empty($cert['signer2_signature'])): ?><img src="<?= e($cert['signer2_signature']) ?>" alt="TTD 2"><?php endif; ?></div>
                         <div class="sig-line">( <?= e($cert['signer2_name'] ?: '................') ?> )</div>
                     </div>
-
-                    <!-- Signer 3 (Panitia) -->
                     <div class="sig-col">
-                        <div class="sig-top-title"><?= e($cert['signer3_title'] ?: 'Panitia') ?></div>
-                        <div class="sig-image-wrap">
-                            <?php if (!empty($cert['signer3_signature'])): ?>
-                                <img src="<?= e($cert['signer3_signature']) ?>" alt="TTD 3">
-                            <?php endif; ?>
-                        </div>
+                        <div class="sig-top-title" style="color:<?= e($tpl['secondary']) ?>;"><?= e($cert['signer3_title'] ?: 'Panitia') ?></div>
+                        <div class="sig-image-wrap"><?php if (!empty($cert['signer3_signature'])): ?><img src="<?= e($cert['signer3_signature']) ?>" alt="TTD 3"><?php endif; ?></div>
                         <div class="sig-line">( <?= e($cert['signer3_name'] ?: '................') ?> )</div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+    <?php endforeach; ?>
 
     <script>
         (function() {
-            const verifyUrl = <?= json_encode($verifyUrl) ?>;
-            const qrContainer = document.getElementById('qrcode');
-            if (typeof QRCode !== 'undefined') {
-                new QRCode(qrContainer, {
-                    text: verifyUrl,
-                    width: 62,
-                    height: 62,
-                    colorDark: '#0f172a',
-                    colorLight: '#ffffff',
-                    correctLevel: QRCode.CorrectLevel.M
-                });
-            } else {
-                const img = document.createElement('img');
-                img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' + encodeURIComponent(verifyUrl);
-                img.style.width = '62px';
-                img.style.height = '62px';
-                qrContainer.appendChild(img);
-            }
+            const items = <?= json_encode($qrItems) ?>;
+            items.forEach(item => {
+                const qrContainer = document.getElementById(item.id);
+                if (!qrContainer) return;
+                if (typeof QRCode !== 'undefined') {
+                    new QRCode(qrContainer, {
+                        text: item.url,
+                        width: 62,
+                        height: 62,
+                        colorDark: '#0f172a',
+                        colorLight: '#ffffff',
+                        correctLevel: QRCode.CorrectLevel.M
+                    });
+                } else {
+                    const img = document.createElement('img');
+                    img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' + encodeURIComponent(item.url);
+                    img.style.width = '62px';
+                    img.style.height = '62px';
+                    qrContainer.appendChild(img);
+                }
+            });
         })();
     </script>
 </body>

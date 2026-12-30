@@ -47,6 +47,7 @@ $allTemplates = array_values(getCertificateTemplates());
                 <div class="card-header">
                     <div class="card-title">Daftar Piagam Terkelompok per Kategori</div>
                     <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <a href="certificate.php?all=1" target="_blank" class="btn btn-sky">📥 Download / Cetak Semua</a>
                         <button class="btn btn-primary" onclick="switchTab('quick')">⚡ + Tambah Grup / Juara</button>
                         <button class="btn btn-emerald" onclick="openNewCategory()">+ Tambah Kategori</button>
                         <button class="btn btn-ghost" onclick="switchTab('categories')">🗂️ Edit Ucapan Kategori</button>

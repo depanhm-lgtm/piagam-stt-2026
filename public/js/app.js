@@ -223,7 +223,10 @@ async function loadCertificates() {
                     <h3>📂 Kategori: ${esc(catName)} <span class="badge badge-blue">${grp.items.length} Piagam</span></h3>
                     <div class="group-ucapan">Ucapan: "${esc(grp.desc)}"</div>
                 </div>
-                ${grp.catId ? `<button class="btn btn-ghost" onclick="switchTab('categories');editCategory(${grp.catId})">✏️ Edit Ucapan &amp; TTD Kategori Ini</button>` : ''}
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    ${grp.catId ? `<a href="certificate.php?category_id=${grp.catId}" target="_blank" class="btn btn-sky">📥 Download Kategori Ini</a>` : ''}
+                    ${grp.catId ? `<button class="btn btn-ghost" onclick="switchTab('categories');editCategory(${grp.catId})">✏️ Edit Ucapan &amp; TTD Kategori Ini</button>` : ''}
+                </div>
             </div>
             <div class="table-wrap">
                 <table>
