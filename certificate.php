@@ -328,9 +328,7 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
             font-size: 48pt;
             font-weight: 400;
             line-height: 1.15;
-            background: <?= $tpl['title_grad'] ?>;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: <?= e($tpl['primary']) ?>;
             margin-bottom: 4px;
             padding: 0 12px;
         }
@@ -630,7 +628,7 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
             </div>
 
             <div class="cert-body" style="padding:0 8mm;margin-top:-7mm;">
-                <div class="script-title" style="font-size:56pt;margin-bottom:2px;background:<?= $tpl['title_grad'] ?>;-webkit-background-clip:text;-webkit-text-fill-color:transparent;"><?= e(ucwords(strtolower($cert['title']))) ?></div>
+                <div class="script-title" style="font-size:56pt;margin-bottom:2px;color:<?= e($tpl['primary']) ?>;"><?= e(ucwords(strtolower($cert['title']))) ?></div>
                 <div style="font-size:11pt;font-weight:600;color:#475569;letter-spacing:0.04em;margin-bottom:8px;">Nomor Piagam : <strong style="color:#0f172a;"><?= e($cert['certificate_number']) ?></strong></div>
                 <div class="subtitle" style="font-size:12pt;margin-bottom:4px;"><?= e($cert['intro_text'] ?: 'Diberikan Kepada :') ?></div>
                 <div class="recipient-name" style="font-size:32pt;margin-bottom:2px;">

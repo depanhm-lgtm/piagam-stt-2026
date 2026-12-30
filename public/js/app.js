@@ -379,7 +379,7 @@ function buildMiniPreviewHtml(d) {
                 </div>
             </div>
             <div class="lp-body">
-                <div class="lp-title" style="background:${tpl.title_grad};-webkit-background-clip:text;-webkit-text-fill-color:transparent;">${esc(titleWords(d.title || 'Piagam Penghargaan'))}</div>
+                <div class="lp-title" style="color:${tpl.primary};">${esc(titleWords(d.title || 'Piagam Penghargaan'))}</div>
                 <div style="font-size:11pt;font-weight:600;color:#475569;letter-spacing:0.04em;margin-bottom:8px;">Nomor Piagam : <strong style="color:#0f172a;">${esc(d.num)}</strong></div>
                 <div style="font-size:12pt;font-weight:500;color:#475569;margin-bottom:4px;">${esc(d.intro)}</div>
                 <div class="lp-name"><span style="font-weight:600;color:#475569;font-size:21pt;letter-spacing:0.04em;">${esc(d.label)}</span> ${esc(d.name)}</div>
