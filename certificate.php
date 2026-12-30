@@ -158,13 +158,13 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
 
         /* A4 Landscape Sheet */
         .sheet {
-            width: 297mm;
-            height: 210mm;
+            width: 1122px;
+            height: 794px;
             background: #ffffff;
             position: relative;
             overflow: hidden;
             box-shadow: 0 25px 60px rgba(15, 23, 42, 0.22);
-            padding: 6mm;
+            padding: 24px;
             color: #0f172a;
             margin-bottom: 24px;
             page-break-after: always;
@@ -178,10 +178,10 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
         /* True SVG Gold Braided Rope Frame */
         .svg-border-overlay {
             position: absolute;
-            top: 6mm;
-            left: 6mm;
-            width: calc(100% - 12mm);
-            height: calc(100% - 12mm);
+            top: 18px;
+            left: 18px;
+            width: 1086px;
+            height: 758px;
             pointer-events: none;
             z-index: 5;
         }
@@ -189,7 +189,7 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
         .inner-frame {
             width: 100%;
             height: 100%;
-            padding: 11mm 17mm 10mm;
+            padding: 38px 60px 34px;
             position: relative;
             display: flex;
             flex-direction: column;
@@ -547,12 +547,12 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
                 </pattern>
             </defs>
 
-            <rect x="3" y="3" width="994" height="694" fill="none" stroke="url(#<?= $gId ?>)" stroke-width="4"/>
-            <path d="M5,5 H995 V695 H5 Z M24,24 V676 H976 V24 Z" fill="url(#<?= $pId ?>)" fill-rule="evenodd"/>
-            <rect x="24" y="24" width="952" height="652" fill="none" stroke="<?= e($tpl['primary']) ?>" stroke-width="2.2"/>
-            <rect x="29" y="29" width="942" height="642" fill="none" stroke="<?= e($tpl['secondary']) ?>" stroke-width="0.9" opacity="0.7"/>
+            <rect x="6" y="6" width="988" height="688" fill="none" stroke="url(#<?= $gId ?>)" stroke-width="4"/>
+            <path d="M8,8 H992 V692 H8 Z M26,26 V674 H974 V26 Z" fill="url(#<?= $pId ?>)" fill-rule="evenodd"/>
+            <rect x="26" y="26" width="948" height="648" fill="none" stroke="<?= e($tpl['primary']) ?>" stroke-width="2.2"/>
+            <rect x="31" y="31" width="938" height="638" fill="none" stroke="<?= e($tpl['secondary']) ?>" stroke-width="0.9" opacity="0.7"/>
 
-            <g id="<?= $cId ?>" transform="translate(5,5)">
+            <g id="<?= $cId ?>" transform="translate(8,8)">
                 <path d="M0,0 L56,0 C40,6 28,16 24,24 C16,28 6,40 0,56 Z" fill="url(#<?= $gId ?>)" stroke="<?= e($tpl['primary']) ?>" stroke-width="1"/>
                 <path d="M6,6 L38,6 C26,12 18,20 12,32 L6,38 Z" fill="<?= e($tpl['secondary']) ?>" opacity="0.9"/>
                 <circle cx="16" cy="16" r="5" fill="<?= e($tpl['light']) ?>" stroke="<?= e($tpl['primary']) ?>" stroke-width="1"/>
