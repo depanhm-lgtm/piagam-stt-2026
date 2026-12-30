@@ -8,6 +8,7 @@ $code = trim($_GET['code'] ?? '');
 $all = (int)($_GET['all'] ?? 0);
 $categoryId = (int)($_GET['category_id'] ?? 0);
 
+$categoryName = '';
 if ($all === 1) {
     $stmt = $pdo->query("
         SELECT c.*, o.name AS organization_name, o.code AS organization_code, o.region AS organization_region, o.accent_color
@@ -18,6 +19,10 @@ if ($all === 1) {
     ");
     $certs = $stmt->fetchAll();
 } elseif ($categoryId > 0) {
+    $catNameStmt = $pdo->prepare("SELECT name FROM certificate_categories WHERE id = ?");
+    $catNameStmt->execute([$categoryId]);
+    $categoryName = (string)($catNameStmt->fetchColumn() ?: 'Kategori');
+
     $stmt = $pdo->prepare("
         SELECT c.*, o.name AS organization_name, o.code AS organization_code, o.region AS organization_region, o.accent_color
         FROM certificates c
@@ -498,7 +503,7 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
 <body>
     <div class="toolbar">
         <div>
-            <strong style="color:#1e3a8a;"><?= $isBatch ? 'Download / Cetak Semua Piagam (' . count($certs) . ' Lembar A4)' : 'Preview Piagam A4 Landscape' ?></strong> •
+            <strong style="color:#1e3a8a;"><?= $categoryId > 0 ? 'Download / Cetak Kategori: ' . e($categoryName) . ' (' . count($certs) . ' Lembar A4)' : ($isBatch ? 'Download / Cetak Semua Piagam (' . count($certs) . ' Lembar A4)' : 'Preview Piagam A4 Landscape') ?></strong> •
             <span style="color:#64748b;font-size:0.85rem;"><?= $isBatch ? 'Pilih "Save as PDF" pada dialog cetak untuk menyimpan semua sekaligus' : e($cert['unique_code']) ?></span>
         </div>
         <div class="toolbar-actions">
@@ -704,7 +709,7 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
             const sheets = wrapper.querySelectorAll('.sheet');
             sheets.forEach(s => { s.style.marginBottom = '0'; s.style.boxShadow = 'none'; });
 
-            const filename = <?= json_encode($isBatch ? 'Semua-Piagam-STT-2026.pdf' : ('Piagam-' . preg_replace('/[^A-Za-z0-9_-]/', '-', $cert['recipient_name']) . '.pdf')) ?>;
+            const filename = <?= json_encode($categoryId > 0 ? ('Piagam-' . preg_replace('/[^A-Za-z0-9_-]/', '-', $categoryName) . '.pdf') : ($isBatch ? 'Semua-Piagam-STT-2026.pdf' : ('Piagam-' . preg_replace('/[^A-Za-z0-9_-]/', '-', $cert['recipient_name']) . '.pdf'))) ?>;
             try {
                 await html2pdf().set({
                     margin: 0,

@@ -91,6 +91,7 @@ async function loadCategories() {
             <td style="max-width:280px;font-size:0.8rem;color:#475569;">${esc(c.description)}</td>
             <td><span class="badge badge-blue">${c.total_certs} Piagam</span></td>
             <td><div class="actions-row">
+                ${c.total_certs > 0 ? `<a href="certificate.php?category_id=${c.id}&amp;autodownload=1" target="_blank" class="btn btn-sky">📥 Download PDF</a>` : ''}
                 <button class="btn btn-primary" onclick="editCategory(${c.id})">✏️ Edit Master</button>
                 <button class="btn btn-danger" onclick="deleteCategory(${c.id})">🗑️</button>
             </div></td>
