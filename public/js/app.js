@@ -197,6 +197,14 @@ async function submitQuickAdd(e) {
     if (j.success) { qLines.value = ''; await loadCategories(); await loadCertificates(); switchTab('list'); }
 }
 
+function downloadSelectedCategory() {
+    const catId = filterCategory.value;
+    const url = catId
+        ? `certificate.php?category_id=${encodeURIComponent(catId)}&autodownload=1`
+        : 'certificate.php?all=1&autodownload=1';
+    window.open(url, '_blank');
+}
+
 async function loadCertificates() {
     const params = new URLSearchParams({ action: 'certificates', search: filterSearch.value, category_id: filterCategory.value, status: filterStatus.value });
     const json = await (await fetch('api.php?' + params)).json();

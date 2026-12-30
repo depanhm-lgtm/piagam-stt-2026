@@ -15,7 +15,7 @@ $allTemplates = array_values(getCertificateTemplates());
     <title>DevCore — Sistem Manajemen Piagam Digital</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="public/css/app.css">
+    <link rel="stylesheet" href="public/css/app.css?v=<?= @filemtime(__DIR__ . '/public/css/app.css') ?: 1 ?>">
 </head>
 <body>
     <header class="topbar">
@@ -56,6 +56,7 @@ $allTemplates = array_values(getCertificateTemplates());
                 <div class="filters">
                     <input type="text" id="filterSearch" class="input" placeholder="Cari nama grup, juara, kode unik, atau nomor..." oninput="loadCertificates()">
                     <select id="filterCategory" class="select" onchange="loadCertificates()"><option value="">Semua Kategori</option></select>
+                    <button type="button" class="btn btn-sky" onclick="downloadSelectedCategory()">📥 Download PDF Kategori</button>
                     <select id="filterStatus" class="select" onchange="loadCertificates()"><option value="">Semua Status</option><option value="VALID">VALID</option><option value="REVOKED">REVOKED</option></select>
                 </div>
                 <div id="groupedContainer"></div>
@@ -195,6 +196,6 @@ $allTemplates = array_values(getCertificateTemplates());
     </footer>
 
     <script>const TEMPLATES = <?= json_encode($allTemplates, JSON_UNESCAPED_UNICODE) ?>;</script>
-    <script src="public/js/app.js"></script>
+    <script src="public/js/app.js?v=<?= @filemtime(__DIR__ . '/public/js/app.js') ?: 1 ?>"></script>
 </body>
 </html>
