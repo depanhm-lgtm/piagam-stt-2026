@@ -47,6 +47,7 @@ $allTemplates = array_values(getCertificateTemplates());
                 <div class="card-header">
                     <div class="card-title">Daftar Piagam Terkelompok per Kategori</div>
                     <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <a href="certificate.php?all=1&amp;autodownload=jpg" target="_blank" class="btn btn-emerald">🖼️ Download Semua JPG</a>
                         <a href="certificate.php?all=1&amp;autodownload=1" target="_blank" class="btn btn-sky">📥 Download Semua PDF</a>
                         <button class="btn btn-primary" onclick="switchTab('quick')">⚡ + Tambah Grup / Juara</button>
                         <button class="btn btn-emerald" onclick="openNewCategory()">+ Tambah Kategori</button>
@@ -56,7 +57,8 @@ $allTemplates = array_values(getCertificateTemplates());
                 <div class="filters">
                     <input type="text" id="filterSearch" class="input" placeholder="Cari nama grup, juara, kode unik, atau nomor..." oninput="loadCertificates()">
                     <select id="filterCategory" class="select" onchange="loadCertificates()"><option value="">Semua Kategori</option></select>
-                    <button type="button" class="btn btn-sky" onclick="downloadSelectedCategory()">📥 Download PDF Kategori</button>
+                    <button type="button" class="btn btn-emerald" onclick="downloadSelectedCategory('jpg')">🖼️ Download JPG Kategori</button>
+                    <button type="button" class="btn btn-sky" onclick="downloadSelectedCategory('pdf')">📥 Download PDF Kategori</button>
                     <select id="filterStatus" class="select" onchange="loadCertificates()"><option value="">Semua Status</option><option value="VALID">VALID</option><option value="REVOKED">REVOKED</option></select>
                 </div>
                 <div id="groupedContainer"></div>

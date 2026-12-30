@@ -103,6 +103,7 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <style>
         @page {
             size: A4 landscape;
@@ -507,8 +508,9 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
             <span style="color:#64748b;font-size:0.85rem;"><?= $isBatch ? 'Pilih "Save as PDF" pada dialog cetak untuk menyimpan semua sekaligus' : e($cert['unique_code']) ?></span>
         </div>
         <div class="toolbar-actions">
-            <button id="btnDownloadPdf" class="btn btn-green" onclick="downloadPdf()">📥 <?= $isBatch ? 'Download Semua PDF (' . count($certs) . ')' : 'Download PDF' ?></button>
-            <button class="btn btn-blue" onclick="window.print()">🖨️ Cetak</button>
+            <button id="btnDownloadJpg" class="btn btn-green" onclick="downloadJpg()">🖼️ <?= $isBatch ? 'Download Semua JPG (ZIP)' : 'Download JPG' ?></button>
+            <button id="btnDownloadPdf" class="btn btn-blue" onclick="downloadPdf()">📥 <?= $isBatch ? 'Download Semua PDF (' . count($certs) . ')' : 'Download PDF' ?></button>
+            <button class="btn btn-light" onclick="window.print()">🖨️ Cetak</button>
             <?php if (!$isBatch): ?>
                 <a class="btn btn-light" href="verify.php?code=<?= urlencode($cert['unique_code']) ?>" target="_blank">🔍 Uji Scan Verifikasi</a>
             <?php endif; ?>
@@ -529,7 +531,7 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
         $cId = 'cornerTL_' . $idx;
         $mId = 'microDots_' . $idx;
     ?>
-    <div class="sheet">
+    <div class="sheet" data-filename="<?= e(preg_replace('/[^A-Za-z0-9_-]/', '-', $cert['recipient_name'] . '-' . $cert['unique_code'])) ?>">
         <!-- SVG Luxury Guilloché & Ornate Filigree Border -->
         <svg class="svg-border-overlay" viewBox="0 0 1000 700" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
@@ -726,8 +728,60 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
             }
         }
 
-        if (new URLSearchParams(location.search).get('autodownload') === '1') {
+        async function downloadJpg() {
+            const btn = document.getElementById('btnDownloadJpg');
+            const wrapper = document.getElementById('sheetsWrapper');
+            if (!wrapper || typeof html2canvas === 'undefined') {
+                alert('Library JPG sedang dimuat, silakan coba lagi sebentar.');
+                return;
+            }
+            const origText = btn.innerHTML;
+            btn.disabled = true;
+            const sheets = Array.from(wrapper.querySelectorAll('.sheet'));
+
+            try {
+                if (sheets.length === 1) {
+                    btn.innerHTML = '⏳ Membuat JPG...';
+                    const s = sheets[0];
+                    s.style.boxShadow = 'none';
+                    const canvas = await html2canvas(s, { scale: 2, useCORS: true, logging: false });
+                    s.style.boxShadow = '0 25px 60px rgba(15, 23, 42, 0.22)';
+                    const a = document.createElement('a');
+                    a.href = canvas.toDataURL('image/jpeg', 0.96);
+                    a.download = 'Piagam-' + (s.dataset.filename || 'STT') + '.jpg';
+                    a.click();
+                } else if (typeof JSZip !== 'undefined') {
+                    const zip = new JSZip();
+                    for (let i = 0; i < sheets.length; i++) {
+                        btn.innerHTML = `⏳ Membuat JPG (${i + 1}/${sheets.length})...`;
+                        const s = sheets[i];
+                        s.style.boxShadow = 'none';
+                        const canvas = await html2canvas(s, { scale: 2, useCORS: true, logging: false });
+                        s.style.boxShadow = '0 25px 60px rgba(15, 23, 42, 0.22)';
+                        const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+                        const base64 = dataUrl.split(',')[1];
+                        const numPrefix = String(i + 1).padStart(2, '0');
+                        zip.file(`${numPrefix}-Piagam-${s.dataset.filename || i}.jpg`, base64, { base64: true });
+                    }
+                    btn.innerHTML = '⏳ Mengemas ZIP...';
+                    const blob = await zip.generateAsync({ type: 'blob' });
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    const zipName = <?= json_encode($categoryId > 0 ? ('Piagam-' . preg_replace('/[^A-Za-z0-9_-]/', '-', $categoryName) . '-JPG.zip') : 'Semua-Piagam-STT-2026-JPG.zip') ?>;
+                    a.download = zipName;
+                    a.click();
+                }
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origText;
+            }
+        }
+
+        const autoDl = new URLSearchParams(location.search).get('autodownload');
+        if (autoDl === '1' || autoDl === 'pdf') {
             window.addEventListener('load', () => setTimeout(downloadPdf, 800));
+        } else if (autoDl === 'jpg') {
+            window.addEventListener('load', () => setTimeout(downloadJpg, 800));
         }
     </script>
 </body>

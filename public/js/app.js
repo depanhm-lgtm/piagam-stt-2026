@@ -91,7 +91,7 @@ async function loadCategories() {
             <td style="max-width:280px;font-size:0.8rem;color:#475569;">${esc(c.description)}</td>
             <td><span class="badge badge-blue">${c.total_certs} Piagam</span></td>
             <td><div class="actions-row">
-                ${c.total_certs > 0 ? `<a href="certificate.php?category_id=${c.id}&amp;autodownload=1" target="_blank" class="btn btn-sky">📥 Download PDF</a>` : ''}
+                ${c.total_certs > 0 ? `<a href="certificate.php?category_id=${c.id}&amp;autodownload=jpg" target="_blank" class="btn btn-emerald">🖼️ JPG</a><a href="certificate.php?category_id=${c.id}&amp;autodownload=1" target="_blank" class="btn btn-sky">📥 PDF</a>` : ''}
                 <button class="btn btn-primary" onclick="editCategory(${c.id})">✏️ Edit Master</button>
                 <button class="btn btn-danger" onclick="deleteCategory(${c.id})">🗑️</button>
             </div></td>
@@ -197,11 +197,12 @@ async function submitQuickAdd(e) {
     if (j.success) { qLines.value = ''; await loadCategories(); await loadCertificates(); switchTab('list'); }
 }
 
-function downloadSelectedCategory() {
+function downloadSelectedCategory(fmt = 'pdf') {
     const catId = filterCategory.value;
+    const dl = fmt === 'jpg' ? 'jpg' : '1';
     const url = catId
-        ? `certificate.php?category_id=${encodeURIComponent(catId)}&autodownload=1`
-        : 'certificate.php?all=1&autodownload=1';
+        ? `certificate.php?category_id=${encodeURIComponent(catId)}&autodownload=${dl}`
+        : `certificate.php?all=1&autodownload=${dl}`;
     window.open(url, '_blank');
 }
 
@@ -233,6 +234,7 @@ async function loadCertificates() {
                     <div class="group-ucapan">Ucapan: "${esc(grp.desc)}"</div>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    ${grp.catId ? `<a href="certificate.php?category_id=${grp.catId}&amp;autodownload=jpg" target="_blank" class="btn btn-emerald">🖼️ Download JPG Kategori Ini</a>` : ''}
                     ${grp.catId ? `<a href="certificate.php?category_id=${grp.catId}&amp;autodownload=1" target="_blank" class="btn btn-sky">📥 Download PDF Kategori Ini</a>` : ''}
                     ${grp.catId ? `<button class="btn btn-ghost" onclick="switchTab('categories');editCategory(${grp.catId})">✏️ Edit Ucapan &amp; TTD Kategori Ini</button>` : ''}
                 </div>
