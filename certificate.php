@@ -164,7 +164,7 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
             position: relative;
             overflow: hidden;
             box-shadow: 0 25px 60px rgba(15, 23, 42, 0.22);
-            padding: 5mm;
+            padding: 6mm;
             color: #0f172a;
             margin-bottom: 24px;
             page-break-after: always;
@@ -178,9 +178,10 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
         /* True SVG Gold Braided Rope Frame */
         .svg-border-overlay {
             position: absolute;
-            inset: 4mm;
-            width: calc(100% - 8mm);
-            height: calc(100% - 8mm);
+            top: 6mm;
+            left: 6mm;
+            width: calc(100% - 12mm);
+            height: calc(100% - 12mm);
             pointer-events: none;
             z-index: 5;
         }
@@ -188,7 +189,7 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
         .inner-frame {
             width: 100%;
             height: 100%;
-            padding: 13mm 19mm 11mm;
+            padding: 11mm 17mm 10mm;
             position: relative;
             display: flex;
             flex-direction: column;
@@ -743,7 +744,7 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
                     btn.innerHTML = '⏳ Membuat JPG...';
                     const s = sheets[0];
                     s.style.boxShadow = 'none';
-                    const canvas = await html2canvas(s, { scale: 2, useCORS: true, logging: false });
+                    const canvas = await html2canvas(s, { scale: 2, width: s.offsetWidth, height: s.offsetHeight, scrollX: 0, scrollY: 0, useCORS: true, logging: false });
                     s.style.boxShadow = '0 25px 60px rgba(15, 23, 42, 0.22)';
                     const a = document.createElement('a');
                     a.href = canvas.toDataURL('image/jpeg', 0.96);
@@ -755,7 +756,7 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
                         btn.innerHTML = `⏳ Membuat JPG (${i + 1}/${sheets.length})...`;
                         const s = sheets[i];
                         s.style.boxShadow = 'none';
-                        const canvas = await html2canvas(s, { scale: 2, useCORS: true, logging: false });
+                        const canvas = await html2canvas(s, { scale: 2, width: s.offsetWidth, height: s.offsetHeight, scrollX: 0, scrollY: 0, useCORS: true, logging: false });
                         s.style.boxShadow = '0 25px 60px rgba(15, 23, 42, 0.22)';
                         const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
                         const base64 = dataUrl.split(',')[1];
