@@ -101,9 +101,10 @@ $watermarkPattern = trim($cert['watermark_text'] ?: 'SATYA DHARMA GIRI • DOKUM
     <title><?= e($cert['title']) ?> — <?= e($cert['recipient_name']) ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="public/js/vendor/qrcode.min.js"></script>
+    <script src="public/js/vendor/html2canvas.min.js"></script>
+    <script src="public/js/vendor/html2pdf.bundle.min.js"></script>
+    <script src="public/js/vendor/jszip.min.js"></script>
     <style>
         @page {
             size: A4 landscape;
